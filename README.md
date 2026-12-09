@@ -40,4 +40,5 @@ event-management-platform/
 - [x] **Phase 9:** Ticket categories and concurrency-safe capacity allocation
 - [x] **Phase 10:** Public event website (`/event/:slug`)
 - [x] **Phase 11:** Participant registration (atomic allocation, duplicate prevention, confirmation email & page)
-- [ ] **Phase 12+:** Core modules (Dashboard, Participants, Testing, Deployment)
+- [x] **Phase 12:** Organization dashboard (stats, upcoming/past events, recent registrations)
+- [ ] **Phase 13+:** Core modules (Participant Management, Testing, Deployment)

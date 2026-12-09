@@ -50,4 +50,22 @@ export class RegistrationRepository {
   async create(data: CreateRegistrationData): Promise<RegistrationDocument> {
     return RegistrationModel.create(data);
   }
+
+  async countConfirmedByOrganization(organizationId: string): Promise<number> {
+    return RegistrationModel.countDocuments(
+      scopeByOrganization(organizationId, { status: 'confirmed' })
+    ).exec();
+  }
+
+  async findRecentByOrganization(
+    organizationId: string,
+    limit = 10
+  ): Promise<RegistrationDocument[]> {
+    return RegistrationModel.find(scopeByOrganization(organizationId))
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .populate('eventId', 'name slug')
+      .populate('ticketCategoryId', 'name')
+      .exec();
+  }
 }

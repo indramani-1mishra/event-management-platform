@@ -1,4 +1,13 @@
-import { Building2, CalendarDays, LogOut, Menu, PlusCircle, User, X } from 'lucide-react';
+import {
+  Building2,
+  CalendarDays,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PlusCircle,
+  User,
+  X,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/authContextValue';
@@ -11,6 +20,7 @@ interface AppLayoutProps {
 }
 
 const navItems = [
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/events', label: 'Events', icon: CalendarDays },
   { to: '/events/new', label: 'Create Event', icon: PlusCircle },
   { to: '/profile', label: 'Organization Profile', icon: User },
@@ -34,7 +44,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
             <CalendarDays className="h-5 w-5" />
           </div>
-          <Link to="/events" className="text-base font-semibold text-slate-900">
+          <Link to="/dashboard" className="text-base font-semibold text-slate-900">
             EventCraft
           </Link>
         </div>
@@ -84,7 +94,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
         {/* Mobile Header */}
         <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
           <Link
-            to="/events"
+            to="/dashboard"
             className="flex items-center gap-2 text-base font-semibold text-slate-900"
           >
             <CalendarDays className="h-5 w-5 text-indigo-600" />

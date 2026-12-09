@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { DashboardPage } from './pages/DashboardPage';
 import { EventFormPage } from './pages/EventFormPage';
 import { EventsPage } from './pages/EventsPage';
 import { FormBuilderPage } from './pages/FormBuilderPage';
@@ -21,6 +22,7 @@ export function App() {
       <Route path="/event/:slug" element={<PublicEventPage />} />
       <Route path="/event/:slug/confirmation" element={<RegistrationConfirmationPage />} />
       <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/new" element={<EventFormPage />} />
         <Route path="/events/:id/edit" element={<EventFormPage />} />

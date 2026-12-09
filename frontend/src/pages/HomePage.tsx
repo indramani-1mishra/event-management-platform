@@ -66,10 +66,10 @@ export function HomePage() {
         <div className="mt-6 flex flex-wrap gap-3">
           {isAuthenticated && organization ? (
             <Link
-              to="/events"
+              to="/dashboard"
               className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
             >
-              Manage {organization.name} Events
+              Go to {organization.name} Dashboard
             </Link>
           ) : (
             <>
