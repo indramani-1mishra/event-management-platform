@@ -87,6 +87,26 @@ export function EventsPage() {
     },
   });
 
+  const registrationToggleMutation = useMutation({
+    mutationFn: ({ id, isRegistrationClosed }: { id: string; isRegistrationClosed: boolean }) =>
+      updateEvent(id, { isRegistrationClosed }),
+    onSuccess: async (updated) => {
+      setActionError(null);
+      showSuccess(
+        updated.isRegistrationClosed
+          ? `Registrations closed for "${updated.name}".`
+          : `Registrations reopened for "${updated.name}".`
+      );
+      await queryClient.invalidateQueries({ queryKey: ['events'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+    onError: (err) => {
+      const msg = getApiErrorMessage(err, 'Failed to update registration state');
+      setActionError(msg);
+      showError(msg);
+    },
+  });
+
   const copyPublicLink = async (slug: string): Promise<void> => {
     const url = `${window.location.origin}/event/${slug}`;
     try {
@@ -104,7 +124,7 @@ export function EventsPage() {
       actions={
         <Link
           to="/events/new"
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:brightness-110"
         >
           <Plus className="h-4 w-4" />
           Create Event
@@ -308,14 +328,33 @@ export function EventsPage() {
                   )}
 
                   {event.status === 'published' && (
-                    <button
-                      type="button"
-                      disabled={statusMutation.isPending}
-                      onClick={() => statusMutation.mutate({ id: event.id, status: 'draft' })}
-                      className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-60"
-                    >
-                      Unpublish
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        disabled={statusMutation.isPending}
+                        onClick={() => statusMutation.mutate({ id: event.id, status: 'draft' })}
+                        className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-60"
+                      >
+                        Unpublish
+                      </button>
+                      <button
+                        type="button"
+                        disabled={registrationToggleMutation.isPending}
+                        onClick={() =>
+                          registrationToggleMutation.mutate({
+                            id: event.id,
+                            isRegistrationClosed: !event.isRegistrationClosed,
+                          })
+                        }
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:opacity-60 ${
+                          event.isRegistrationClosed
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                            : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                        }`}
+                      >
+                        {event.isRegistrationClosed ? 'Reopen Reg' : 'Close Reg'}
+                      </button>
+                    </>
                   )}
 
                   {event.status !== 'cancelled' && (
