@@ -3,6 +3,7 @@ import {
   Calendar,
   ClipboardList,
   Edit3,
+  ExternalLink,
   Globe,
   LayoutTemplate,
   Loader2,
@@ -234,6 +235,18 @@ export function EventsPage() {
                     <Ticket className="h-3.5 w-3.5" />
                     Tickets
                   </Link>
+
+                  {event.status === 'published' && (
+                    <Link
+                      to={`/event/${event.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      Public Link
+                    </Link>
+                  )}
 
                   {event.status !== 'published' && (
                     <button

@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { LandingPageBuilderPage } from './pages/LandingPageBuilderPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { PublicEventPage } from './pages/PublicEventPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { TicketCategoriesPage } from './pages/TicketCategoriesPage';
 
@@ -16,6 +17,7 @@ export function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/event/:slug" element={<PublicEventPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/new" element={<EventFormPage />} />
