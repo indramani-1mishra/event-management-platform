@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { CalendarDays, CheckCircle2, Loader2, ServerCrash } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Loader2, LogIn, ServerCrash, UserPlus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/authContextValue';
 import { apiClient } from '../lib/apiClient';
 import type { ApiSuccessResponse, HealthStatusData } from '../types/api';
 
@@ -9,6 +11,7 @@ async function fetchHealthStatus(): Promise<HealthStatusData> {
 }
 
 export function HomePage() {
+  const { isAuthenticated, organization } = useAuth();
   const { data, isLoading, isError } = useQuery({
     queryKey: ['health'],
     queryFn: fetchHealthStatus,
@@ -26,7 +29,9 @@ export function HomePage() {
             <h1 className="text-xl font-semibold text-slate-900">
               Event Management &amp; Registration Platform
             </h1>
-            <p className="text-sm text-slate-500">Phase 1 — Frontend &amp; Backend Setup</p>
+            <p className="text-sm text-slate-500">
+              Create events, custom landing pages, and dynamic registration forms
+            </p>
           </div>
         </div>
 
@@ -55,6 +60,34 @@ export function HomePage() {
             <p className="mt-2 text-xs text-slate-500">
               Status: {data.status} • Database: {data.database} • Uptime: {data.uptimeSeconds}s
             </p>
+          )}
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          {isAuthenticated && organization ? (
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+            >
+              Go to {organization.name} Profile
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+              >
+                <LogIn className="h-4 w-4" />
+                Organization Login
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <UserPlus className="h-4 w-4" />
+                Register Organization
+              </Link>
+            </>
           )}
         </div>
       </div>

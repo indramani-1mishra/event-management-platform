@@ -32,4 +32,5 @@ event-management-platform/
 - [x] **Phase 1:** Frontend and backend setup
 - [x] **Phase 2:** MongoDB Atlas connection
 - [x] **Phase 3:** Database schemas and relationships
-- [ ] **Phase 4+:** Core modules (Auth, Multi-tenancy, Events, Landing Page Builder, Form Builder, Tickets, Public Pages, Registration, Dashboard, Participants, Testing, Deployment)
+- [x] **Phase 4:** Organization authentication
+- [ ] **Phase 5+:** Core modules (Multi-tenancy, Events, Landing Page Builder, Form Builder, Tickets, Public Pages, Registration, Dashboard, Participants, Testing, Deployment)

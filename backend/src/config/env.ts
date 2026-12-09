@@ -32,7 +32,13 @@ if (!parsedEnv.success) {
 
 const rawEnv = parsedEnv.data;
 
+if (rawEnv.NODE_ENV === 'production' && !rawEnv.JWT_SECRET) {
+  console.error('JWT_SECRET must be set in production environment');
+  process.exit(1);
+}
+
 export const env = {
   ...rawEnv,
   mongoUri: rawEnv.MONGO_PRODUCTION_URL ?? rawEnv.MONGODB_URI,
+  jwtSecret: rawEnv.JWT_SECRET ?? 'dev-only-jwt-secret-change-in-production',
 } as const;
