@@ -34,12 +34,12 @@ export function LoginPage() {
     mutationFn: loginOrganization,
     onSuccess: (organization) => {
       setOrganization(organization);
-      navigate('/profile', { replace: true });
+      navigate('/events', { replace: true });
     },
   });
 
   if (isAuthenticated) {
-    return <Navigate to="/profile" replace />;
+    return <Navigate to="/events" replace />;
   }
 
   const onSubmit = (values: LoginFormValues): void => {

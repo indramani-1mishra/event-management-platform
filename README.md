@@ -34,4 +34,5 @@ event-management-platform/
 - [x] **Phase 3:** Database schemas and relationships
 - [x] **Phase 4:** Organization authentication
 - [x] **Phase 5:** Multi-tenant authorization and data isolation
-- [ ] **Phase 6+:** Core modules (Events, Landing Page Builder, Form Builder, Tickets, Public Pages, Registration, Dashboard, Participants, Testing, Deployment)
+- [x] **Phase 6:** Event management (CRUD, status workflow, slug collisions, image upload)
+- [ ] **Phase 7+:** Core modules (Landing Page Builder, Form Builder, Tickets, Public Pages, Registration, Dashboard, Participants, Testing, Deployment)

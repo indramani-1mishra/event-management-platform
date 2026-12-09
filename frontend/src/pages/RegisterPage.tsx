@@ -58,12 +58,12 @@ export function RegisterPage() {
     mutationFn: registerOrganization,
     onSuccess: (organization) => {
       setOrganization(organization);
-      navigate('/profile', { replace: true });
+      navigate('/events', { replace: true });
     },
   });
 
   if (isAuthenticated) {
-    return <Navigate to="/profile" replace />;
+    return <Navigate to="/events" replace />;
   }
 
   const onSubmit = (values: RegisterFormValues): void => {

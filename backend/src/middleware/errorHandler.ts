@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { MulterError } from 'multer';
 import { ZodError } from 'zod';
 import { env } from '../config/env';
 import { AppError, type ValidationErrorDetail } from '../utils/AppError';
@@ -23,6 +24,10 @@ export function errorHandler(
 
   if (err instanceof ZodError) {
     return sendError(res, 400, 'Validation failed', formatZodErrors(err));
+  }
+
+  if (err instanceof MulterError) {
+    return sendError(res, 400, err.message);
   }
 
   if (err instanceof SyntaxError && 'body' in err) {
