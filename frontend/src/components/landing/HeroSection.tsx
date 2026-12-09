@@ -66,7 +66,7 @@ export function HeroSection({ section, event, theme, template, onCtaClick }: Her
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className={`relative mx-auto flex max-w-4xl flex-col gap-5 ${alignmentClass}`}
+        className={`relative mx-auto flex max-w-6xl flex-col gap-5 ${alignmentClass}`}
       >
         {section.subtitle && (
           <span

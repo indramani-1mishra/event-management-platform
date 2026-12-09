@@ -147,7 +147,7 @@ export function PublicEventPage() {
     <div className="min-h-screen bg-slate-50">
       {/* Public Event Navbar */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             {orgLogoUrl ? (
               <img
@@ -196,7 +196,7 @@ export function PublicEventPage() {
         id="register-section"
         className="bg-saas-canvas border-t border-slate-200/80 px-4 py-16 sm:px-6"
       >
-        <FadeInSection className="mx-auto max-w-3xl space-y-8">
+        <FadeInSection className="mx-auto max-w-4xl space-y-8">
           <div className="text-center">
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"

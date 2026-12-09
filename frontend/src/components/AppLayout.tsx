@@ -60,7 +60,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
   return (
     <div className="bg-saas-canvas min-h-screen lg:flex">
       {/* Desktop Dark Gradient Sidebar */}
-      <aside className="hidden w-68 shrink-0 flex-col border-r border-indigo-950/60 bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-slate-100 lg:flex">
+      <aside className="hidden w-68 shrink-0 flex-col border-r border-indigo-950/60 bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-slate-100 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
           <Link to="/" className="group flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-white shadow-md shadow-indigo-500/30 transition group-hover:scale-105">
@@ -155,7 +155,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Sticky Header */}
         <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex h-16 max-w-[1760px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 lg:hidden">
               <Link to="/dashboard" className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
@@ -168,7 +168,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
             <div className="hidden items-center gap-2.5 text-xs text-slate-500 lg:flex">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                Multi-Tenant Tenant Active
+                Active Workspace
               </span>
               <span className="text-slate-300">/</span>
               <span className="font-semibold text-slate-700">{organization?.name}</span>
@@ -238,7 +238,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
           </AnimatePresence>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1760px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
           <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">

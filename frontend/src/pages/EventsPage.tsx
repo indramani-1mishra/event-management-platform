@@ -171,7 +171,7 @@ export function EventsPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 2xl:grid-cols-3">
           {events.map((event) => (
             <motion.article
               key={event.id}
@@ -180,7 +180,7 @@ export function EventsPage() {
               className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:border-indigo-200 hover:shadow-md"
             >
               <div>
-                <div className="relative h-32 w-full overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500">
+                <div className="relative h-40 w-full overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500">
                   {event.banner && (
                     <img
                       src={resolveMediaUrl(event.banner)}

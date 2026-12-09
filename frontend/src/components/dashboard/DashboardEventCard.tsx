@@ -49,7 +49,7 @@ export function DashboardEventCard({ event }: DashboardEventCardProps) {
     >
       {/* Visual Cover Strip */}
       <div>
-        <div className="relative h-20 w-full overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500">
+        <div className="relative h-28 w-full overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500">
           {bannerUrl && (
             <img
               src={bannerUrl}

@@ -10,7 +10,7 @@ interface ContactSectionProps {
 export function ContactSection({ section, theme }: ContactSectionProps) {
   return (
     <section className="px-6 py-14 sm:px-10">
-      <FadeInSection className="mx-auto max-w-4xl">
+      <FadeInSection className="mx-auto max-w-6xl">
         <div
           className="mb-2 h-1 w-10 rounded-full"
           style={{ backgroundColor: theme.secondaryColor }}

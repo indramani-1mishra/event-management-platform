@@ -78,7 +78,7 @@ export function ProfilePage() {
       title="Organization Profile"
       subtitle="Keep your organization details up to date for attendees."
     >
-      <div className="max-w-2xl space-y-6">
+      <div className="max-w-3xl space-y-6">
         <div className="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
           <div className="h-16 bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500" />
           <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-6">

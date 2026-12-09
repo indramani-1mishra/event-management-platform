@@ -122,7 +122,7 @@ export function HomePage() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Glassmorphic Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-slate-950/90 text-white backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-500 text-white shadow-md shadow-indigo-500/25">
               <Sparkles className="h-4.5 w-4.5" />
@@ -186,7 +186,7 @@ export function HomePage() {
           className="pointer-events-none absolute right-1/6 -bottom-24 h-80 w-80 rounded-full bg-sky-500/25 blur-3xl"
         />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -328,7 +328,7 @@ export function HomePage() {
       </section>
 
       {/* Workflow Section */}
-      <section id="workflow" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section id="workflow" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <FadeInSection className="text-center">
           <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
             End-to-End Event Workflow
@@ -367,7 +367,7 @@ export function HomePage() {
 
       {/* Features Bento Section */}
       <section id="features" className="border-y border-slate-200 bg-white py-16 lg:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <FadeInSection className="max-w-2xl">
             <span className="inline-block rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
               Platform Capabilities
@@ -405,7 +405,7 @@ export function HomePage() {
       {/* Live Health & CTA Section */}
       <section
         id="system-status"
-        className="mx-auto max-w-6xl space-y-8 px-4 py-14 sm:px-6 lg:px-8 lg:py-16"
+        className="mx-auto max-w-7xl space-y-8 px-4 py-14 sm:px-6 lg:px-8 lg:py-16"
       >
         <FadeInSection>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
