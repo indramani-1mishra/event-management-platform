@@ -34,6 +34,7 @@ export interface EventResponseDto {
   status: EventStatus;
   isRegistrationClosed: boolean;
   maxRegistrations: number | null;
+  registeredCount: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -58,6 +59,7 @@ export function toEventResponse(event: EventDocument): EventResponseDto {
     status: event.status,
     isRegistrationClosed: event.isRegistrationClosed,
     maxRegistrations: event.maxRegistrations ?? null,
+    registeredCount: event.registeredCount ?? 0,
     createdAt: event.createdAt,
     updatedAt: event.updatedAt,
   };

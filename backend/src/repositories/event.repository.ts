@@ -7,8 +7,12 @@ import {
 } from '../models/Event.model';
 import { scopeByOrganization, toObjectId } from '../utils/tenantScope';
 
-export type CreateEventData = Omit<IEvent, 'createdAt' | 'updatedAt'>;
-export type UpdateEventData = Partial<Omit<IEvent, 'organizationId' | 'createdAt' | 'updatedAt'>>;
+export type CreateEventData = Omit<IEvent, 'registeredCount' | 'createdAt' | 'updatedAt'> & {
+  registeredCount?: number;
+};
+export type UpdateEventData = Partial<
+  Omit<IEvent, 'organizationId' | 'registeredCount' | 'createdAt' | 'updatedAt'>
+>;
 
 export interface EventListFilters {
   status?: EventStatus;
@@ -95,6 +99,37 @@ export class EventRepository {
   ): Promise<EventDocument | null> {
     return EventModel.findOneAndDelete(
       scopeByOrganization(organizationId, { _id: toObjectId(eventId, 'event ID') })
+    ).exec();
+  }
+
+  /**
+   * Atomically increments Event.registeredCount if the event is published,
+   * registration is open, and registeredCount < maxRegistrations (when capped).
+   */
+  async reserveCapacityAtomically(eventId: string): Promise<EventDocument | null> {
+    return EventModel.findOneAndUpdate(
+      {
+        _id: toObjectId(eventId, 'event ID'),
+        status: 'published',
+        isRegistrationClosed: false,
+        $or: [
+          { maxRegistrations: null },
+          { maxRegistrations: { $exists: false } },
+          { $expr: { $lt: ['$registeredCount', '$maxRegistrations'] } },
+        ],
+      },
+      { $inc: { registeredCount: 1 } },
+      { new: true }
+    ).exec();
+  }
+
+  async releaseCapacityAtomically(eventId: string): Promise<void> {
+    await EventModel.findOneAndUpdate(
+      {
+        _id: toObjectId(eventId, 'event ID'),
+        registeredCount: { $gt: 0 },
+      },
+      { $inc: { registeredCount: -1 } }
     ).exec();
   }
 }

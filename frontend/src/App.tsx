@@ -8,6 +8,7 @@ import { LandingPageBuilderPage } from './pages/LandingPageBuilderPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TicketCategoriesPage } from './pages/TicketCategoriesPage';
 
 export function App() {
   return (
@@ -21,6 +22,7 @@ export function App() {
         <Route path="/events/:id/edit" element={<EventFormPage />} />
         <Route path="/events/:id/landing-page" element={<LandingPageBuilderPage />} />
         <Route path="/events/:id/form" element={<FormBuilderPage />} />
+        <Route path="/events/:id/tickets" element={<TicketCategoriesPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

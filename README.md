@@ -37,4 +37,5 @@ event-management-platform/
 - [x] **Phase 6:** Event management (CRUD, status workflow, slug collisions, image upload)
 - [x] **Phase 7:** Dynamic landing page builder (9 section types, themes, templates, live preview)
 - [x] **Phase 8:** Dynamic registration form builder (9 field types, validation, interactive preview)
-- [ ] **Phase 9+:** Core modules (Tickets, Public Pages, Registration, Dashboard, Participants, Testing, Deployment)
+- [x] **Phase 9:** Ticket categories and concurrency-safe capacity allocation
+- [ ] **Phase 10+:** Core modules (Public Pages, Registration, Dashboard, Participants, Testing, Deployment)

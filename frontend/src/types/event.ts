@@ -41,6 +41,7 @@ export interface EventItem {
   status: EventStatus;
   isRegistrationClosed: boolean;
   maxRegistrations: number | null;
+  registeredCount: number;
   createdAt: string;
   updatedAt: string;
 }

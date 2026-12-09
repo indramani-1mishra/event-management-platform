@@ -42,6 +42,7 @@ export interface IEvent {
   status: EventStatus;
   isRegistrationClosed: boolean;
   maxRegistrations?: number | null;
+  registeredCount: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -191,6 +192,11 @@ const eventSchema = new Schema<IEvent>(
       type: Number,
       min: [1, 'Maximum registrations must be at least 1'],
       default: null,
+    },
+    registeredCount: {
+      type: Number,
+      default: 0,
+      min: [0, 'Registered count cannot be negative'],
     },
   },
   {

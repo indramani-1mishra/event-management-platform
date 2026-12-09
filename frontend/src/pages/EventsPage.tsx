@@ -9,6 +9,7 @@ import {
   MapPin,
   Plus,
   Search,
+  Ticket,
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -224,6 +225,14 @@ export function EventsPage() {
                   >
                     <ClipboardList className="h-3.5 w-3.5" />
                     Form Builder
+                  </Link>
+
+                  <Link
+                    to={`/events/${event.id}/tickets`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-100"
+                  >
+                    <Ticket className="h-3.5 w-3.5" />
+                    Tickets
                   </Link>
 
                   {event.status !== 'published' && (
