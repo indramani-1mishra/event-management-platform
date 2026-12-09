@@ -29,7 +29,7 @@ event-management-platform/
 ## Development Status
 
 - [x] **Phase 0:** Project initialization and Git repository setup
-- [ ] **Phase 1:** Frontend and backend setup
+- [x] **Phase 1:** Frontend and backend setup
 - [ ] **Phase 2:** MongoDB Atlas connection
 - [ ] **Phase 3:** Database schemas and relationships
 - [ ] **Phase 4+:** Core modules (Auth, Multi-tenancy, Events, Landing Page Builder, Form Builder, Tickets, Public Pages, Registration, Dashboard, Participants, Testing, Deployment)
