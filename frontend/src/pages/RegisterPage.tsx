@@ -1,7 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Building2, CheckCircle2, Eye, EyeOff, Loader2, Sparkles, UserPlus } from 'lucide-react';
+import {
+  Building2,
+  CalendarCheck2,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  UserPlus,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
@@ -90,7 +98,7 @@ export function RegisterPage() {
         <div className="relative">
           <Link to="/" className="inline-flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-500 text-white shadow-md">
-              <Sparkles className="h-5 w-5" />
+              <CalendarCheck2 className="h-5 w-5" />
             </div>
             <span className="text-lg font-bold tracking-tight">EventCraft</span>
           </Link>

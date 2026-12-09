@@ -3,10 +3,11 @@ import { motion } from 'framer-motion';
 import {
   AlertCircle,
   Building2,
+  CalendarCheck2,
   CalendarX2,
   CheckCircle2,
   Clock,
-  Sparkles,
+  Share2,
   Ticket,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -55,6 +56,17 @@ export function PublicEventPage() {
   const queryClient = useQueryClient();
   const [selectedTicketId, setSelectedTicketId] = useState<string>('');
   const [selectionError, setSelectionError] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleShareLink = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore clipboard failures in restricted browser contexts
+    }
+  };
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['publicEvent', slug],
@@ -169,16 +181,26 @@ export function PublicEventPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToRegistration}
-            className="shrink-0 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:brightness-110 sm:text-sm"
-            style={{
-              background: `linear-gradient(135deg, ${landingPage.theme.primaryColor}, ${landingPage.theme.secondaryColor})`,
-            }}
-          >
-            {registrationAvailability.canRegister ? 'Register Now' : 'View Tickets'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleShareLink()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              {copiedLink ? 'Copied!' : 'Share'}
+            </button>
+            <button
+              type="button"
+              onClick={scrollToRegistration}
+              className="shrink-0 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:brightness-110 sm:text-sm"
+              style={{
+                background: `linear-gradient(135deg, ${landingPage.theme.primaryColor}, ${landingPage.theme.secondaryColor})`,
+              }}
+            >
+              {registrationAvailability.canRegister ? 'Register Now' : 'View Tickets'}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -385,7 +407,7 @@ export function PublicEventPage() {
 
       <footer className="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
         <span className="inline-flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+          <CalendarCheck2 className="h-3.5 w-3.5 text-indigo-500" />
           Powered by <strong className="font-semibold text-slate-700">EventCraft</strong> • Hosted
           by {organization.name}
         </span>

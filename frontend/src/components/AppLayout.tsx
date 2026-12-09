@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Building2,
+  CalendarCheck2,
   CalendarDays,
   ChevronRight,
   LayoutDashboard,
@@ -8,7 +9,6 @@ import {
   Menu,
   PlusCircle,
   ShieldCheck,
-  Sparkles,
   User,
   X,
 } from 'lucide-react';
@@ -64,7 +64,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
           <Link to="/" className="group flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-white shadow-md shadow-indigo-500/30 transition group-hover:scale-105">
-              <Sparkles className="h-4.5 w-4.5" />
+              <CalendarCheck2 className="h-4.5 w-4.5" />
             </div>
             <div>
               <span className="block text-sm font-bold tracking-tight text-white">EventCraft</span>
@@ -159,7 +159,7 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
             <div className="flex items-center gap-3 lg:hidden">
               <Link to="/dashboard" className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
-                  <Sparkles className="h-4 w-4" />
+                  <CalendarCheck2 className="h-4 w-4" />
                 </div>
                 <span className="text-sm font-bold text-slate-900">EventCraft</span>
               </Link>

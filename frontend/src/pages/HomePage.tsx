@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  CalendarCheck2,
   CalendarDays,
   CheckCircle2,
   ClipboardList,
@@ -11,14 +12,15 @@ import {
   Loader2,
   LogIn,
   MailCheck,
+  MapPin,
   Palette,
   ServerCrash,
   ShieldCheck,
-  Sparkles,
   Ticket,
   UserPlus,
   Users,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FadeInSection, StaggerContainer, StaggerItem } from '../components/ui/MotionPrimitives';
 import { useAuth } from '../context/authContextValue';
@@ -29,6 +31,45 @@ async function fetchHealthStatus(): Promise<HealthStatusData> {
   const response = await apiClient.get<ApiSuccessResponse<HealthStatusData>>('/health');
   return response.data.data;
 }
+
+type ShowcaseTabId = 'page' | 'form' | 'tickets' | 'attendees';
+
+const SHOWCASE_TABS: Array<{
+  id: ShowcaseTabId;
+  label: string;
+  headline: string;
+  subline: string;
+  bullets: string[];
+}> = [
+  {
+    id: 'page',
+    label: 'Page Studio',
+    headline: 'Tech & Product Builders Summit 2026',
+    subline: 'No-code 9-section builder • Live split preview • 3 custom templates',
+    bullets: ['Hero & About', 'Speakers & Schedule', 'Venue, FAQs & Brand Palette'],
+  },
+  {
+    id: 'form',
+    label: 'Form Builder',
+    headline: 'Dynamic Registration Fields',
+    subline: 'Collect exactly what your event needs with dual client + server validation',
+    bullets: ['Full Name, Email & Phone', 'Role Dropdown & Track Radio', 'Custom Required Rules'],
+  },
+  {
+    id: 'tickets',
+    label: 'Ticket Tiers',
+    headline: 'Concurrency-Safe Free Passes',
+    subline: 'Atomic seat tracking prevents overselling under simultaneous registrations',
+    bullets: ['General Pass: 184 / 200', 'Student Pass: 64 / 100', 'Scheduled Open/Close Dates'],
+  },
+  {
+    id: 'attendees',
+    label: 'Attendees & CSV',
+    headline: 'Real-Time Attendee Roster',
+    subline: 'Filter by tier or date window and download formula-safe CSV exports',
+    bullets: ['Instant Keyword Search', 'Registration ID Receipts', 'One-Click CSV Export'],
+  },
+];
 
 const WORKFLOW_STEPS = [
   {
@@ -59,7 +100,7 @@ const WORKFLOW_STEPS = [
     step: '04',
     title: 'Publish & Export Attendees',
     description:
-      'Share your public URL, trigger email confirmations automatically, filter attendees, and export CSV reports.',
+      'Share your public URL, send email confirmations automatically, filter attendees, and export CSV reports.',
     icon: Users,
     accent: 'from-emerald-500 to-teal-600',
   },
@@ -112,11 +153,14 @@ const FEATURES = [
 
 export function HomePage() {
   const { isAuthenticated, organization } = useAuth();
+  const [activeTab, setActiveTab] = useState<ShowcaseTabId>('page');
   const { data, isLoading, isError } = useQuery({
     queryKey: ['health'],
     queryFn: fetchHealthStatus,
     retry: 1,
   });
+
+  const activeShowcase = SHOWCASE_TABS.find((tab) => tab.id === activeTab) ?? SHOWCASE_TABS[0];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -125,7 +169,7 @@ export function HomePage() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-500 text-white shadow-md shadow-indigo-500/25">
-              <Sparkles className="h-4.5 w-4.5" />
+              <CalendarCheck2 className="h-4.5 w-4.5" />
             </div>
             <span className="text-base font-bold tracking-tight">EventCraft</span>
           </Link>
@@ -194,8 +238,8 @@ export function HomePage() {
             className="lg:col-span-6"
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-medium text-indigo-200">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-              No-Code Event Landing Pages &amp; Registrations
+              <span>🎟️</span>
+              No-Code Event Pages &amp; Ticketing Studio
             </div>
 
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
@@ -256,15 +300,15 @@ export function HomePage() {
             </div>
           </motion.div>
 
-          {/* Interactive Animated Studio Preview Card */}
+          {/* Interactive Tabbed Event Studio Preview Card */}
           <motion.div
             initial={{ opacity: 0, y: 28, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="relative lg:col-span-6"
           >
-            <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
-              <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="rounded-3xl border border-slate-800 bg-slate-900/85 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
@@ -276,15 +320,59 @@ export function HomePage() {
                 </span>
               </div>
 
-              <div className="rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-600 p-5 text-white">
-                <span className="inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase">
-                  Published Event
-                </span>
-                <h2 className="mt-2 text-lg font-bold">Cloud &amp; AI Builders Summit 2026</h2>
-                <p className="mt-1 text-xs text-indigo-100">
-                  Visual Landing Page • 9 Dynamic Sections • 3 Free Ticket Tiers
-                </p>
+              {/* Interactive Module Switcher Pills */}
+              <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-950/90 p-1 sm:grid-cols-4">
+                {SHOWCASE_TABS.map((tab) => {
+                  const selected = tab.id === activeTab;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                        selected
+                          ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeShowcase.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  className="rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-600 p-5 text-white"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase">
+                      📅 Live Event Preview
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-indigo-100">
+                      <MapPin className="h-3 w-3" /> Bengaluru + Online
+                    </span>
+                  </div>
+                  <h2 className="mt-2.5 text-lg font-bold">{activeShowcase.headline}</h2>
+                  <p className="mt-1 text-xs text-indigo-100">{activeShowcase.subline}</p>
+
+                  <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    {activeShowcase.bullets.map((bullet) => (
+                      <div
+                        key={bullet}
+                        className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-[11px] font-medium text-white backdrop-blur-xs"
+                      >
+                        {bullet}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
 
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">

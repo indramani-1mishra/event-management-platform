@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Award } from 'lucide-react';
 import type { HighlightsSectionData, LandingPageTheme } from '../../types/landingPage';
 import { FadeInSection } from '../ui/MotionPrimitives';
 
@@ -39,7 +39,7 @@ export function HighlightsSection({ section, theme }: HighlightsSectionProps) {
                   color: theme.secondaryColor,
                 }}
               >
-                <Sparkles className="h-5 w-5" />
+                <Award className="h-5 w-5" />
               </div>
               <h3 className="mt-3.5 text-base font-bold">{item.title}</h3>
               {item.description && (

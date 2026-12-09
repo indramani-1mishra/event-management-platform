@@ -5,12 +5,14 @@ import {
   CalendarCheck2,
   CalendarClock,
   ClipboardList,
+  Copy,
+  ExternalLink,
   LayoutTemplate,
   Plus,
-  Sparkles,
   Ticket,
   Users,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { DashboardEventCard } from '../components/dashboard/DashboardEventCard';
@@ -18,17 +20,40 @@ import { StatCard } from '../components/dashboard/StatCard';
 import { StaggerContainer, StaggerItem } from '../components/ui/MotionPrimitives';
 import { StatCardsSkeleton, TableSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../context/authContextValue';
+import { useToast } from '../context/toastContextValue';
 import { getApiErrorMessage } from '../services/authApi';
 import { getOrganizationDashboard } from '../services/dashboardApi';
 
 export function DashboardPage() {
   const { organization } = useAuth();
+  const { showSuccess, showError } = useToast();
+  const [selectedEventId, setSelectedEventId] = useState<string>('');
+
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['dashboard'],
     queryFn: getOrganizationDashboard,
   });
 
-  const featuredEvent = data?.upcomingEvents[0] ?? data?.pastEvents[0] ?? null;
+  const allDashboardEvents = useMemo(
+    () => (data ? [...data.upcomingEvents, ...data.pastEvents] : []),
+    [data]
+  );
+
+  const featuredEvent = useMemo(() => {
+    if (allDashboardEvents.length === 0) {
+      return null;
+    }
+    return allDashboardEvents.find((item) => item.id === selectedEventId) ?? allDashboardEvents[0];
+  }, [allDashboardEvents, selectedEventId]);
+
+  const handleCopyPublicUrl = async (slug: string): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/event/${slug}`);
+      showSuccess('Public event link copied to clipboard.');
+    } catch {
+      showError('Unable to copy link in this browser.');
+    }
+  };
 
   const studioTools = [
     {
@@ -106,7 +131,7 @@ export function DashboardPage() {
             <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-center">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-200">
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>🎟️</span>
                   Organization Command Center
                 </span>
                 <h2 className="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl">
@@ -180,27 +205,56 @@ export function DashboardPage() {
             </StaggerItem>
           </StaggerContainer>
 
-          {/* Interactive Organization Studio Quick-Access Bar */}
+          {/* Interactive Organization Studio Modules + Quick Switcher */}
           <section className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Organization Studio Modules</h2>
                 <p className="text-xs text-slate-500">
                   {featuredEvent
-                    ? `Quick launch tools for "${featuredEvent.name}"`
-                    : 'Create your first event to unlock every module below'}
+                    ? 'Switch events below to open any builder, check status, or share your public URL.'
+                    : 'Create your first event to unlock every studio module below.'}
                 </p>
               </div>
-              {featuredEvent && featuredEvent.status === 'published' && (
-                <Link
-                  to={`/event/${featuredEvent.slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  Live: /event/{featuredEvent.slug}
-                </Link>
+
+              {featuredEvent && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Select active event for studio shortcuts"
+                    value={featuredEvent.id}
+                    onChange={(e) => setSelectedEventId(e.target.value)}
+                    className="max-w-60 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                  >
+                    {allDashboardEvents.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} ({item.status})
+                      </option>
+                    ))}
+                  </select>
+
+                  {featuredEvent.status === 'published' && (
+                    <>
+                      <Link
+                        to={`/event/${featuredEvent.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        Live Page
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyPublicUrl(featuredEvent.slug)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Copy className="h-3 w-3" />
+                        Copy URL
+                      </button>
+                    </>
+                  )}
+                </div>
               )}
             </div>
 
