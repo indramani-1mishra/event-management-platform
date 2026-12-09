@@ -6,6 +6,10 @@ import { useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { AppLayout } from '../components/AppLayout';
+import { EventWorkflowStepper } from '../components/events/EventWorkflowStepper';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { CardGridSkeleton } from '../components/ui/Skeleton';
+import { useToast } from '../context/toastContextValue';
 import { getApiErrorMessage } from '../services/authApi';
 import { getEventById } from '../services/eventApi';
 import {
@@ -45,7 +49,9 @@ function toDateTimeLocal(isoString: string): string {
 export function TicketCategoriesPage() {
   const { id: eventId = '' } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
+  const { showSuccess, showError } = useToast();
   const [editingTicket, setEditingTicket] = useState<TicketCategoryItem | null>(null);
+  const [ticketToDelete, setTicketToDelete] = useState<TicketCategoryItem | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const eventQuery = useQuery({
@@ -97,6 +103,7 @@ export function TicketCategoriesPage() {
       return createTicketCategory(eventId, payload);
     },
     onSuccess: async () => {
+      const wasEditing = Boolean(editingTicket);
       setActionError(null);
       setEditingTicket(null);
       reset({
@@ -108,9 +115,12 @@ export function TicketCategoriesPage() {
         isActive: true,
       });
       await queryClient.invalidateQueries({ queryKey: ['tickets', eventId] });
+      showSuccess(wasEditing ? 'Ticket category updated.' : 'Ticket category created.');
     },
     onError: (err) => {
-      setActionError(getApiErrorMessage(err, 'Failed to save ticket category'));
+      const message = getApiErrorMessage(err, 'Failed to save ticket category');
+      setActionError(message);
+      showError(message);
     },
   });
 
@@ -119,9 +129,12 @@ export function TicketCategoriesPage() {
       updateTicketCategory(eventId, ticketId, { isActive }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['tickets', eventId] });
+      showSuccess('Ticket category status updated.');
     },
     onError: (err) => {
-      setActionError(getApiErrorMessage(err, 'Failed to update status'));
+      const message = getApiErrorMessage(err, 'Failed to update status');
+      setActionError(message);
+      showError(message);
     },
   });
 
@@ -129,10 +142,14 @@ export function TicketCategoriesPage() {
     mutationFn: (ticketId: string) => deleteTicketCategory(eventId, ticketId),
     onSuccess: async () => {
       setActionError(null);
+      setTicketToDelete(null);
       await queryClient.invalidateQueries({ queryKey: ['tickets', eventId] });
+      showSuccess('Ticket category deleted.');
     },
     onError: (err) => {
-      setActionError(getApiErrorMessage(err, 'Failed to delete ticket category'));
+      const message = getApiErrorMessage(err, 'Failed to delete ticket category');
+      setActionError(message);
+      showError(message);
     },
   });
 
@@ -177,6 +194,11 @@ export function TicketCategoriesPage() {
         </Link>
       }
     >
+      <EventWorkflowStepper
+        eventId={eventId}
+        slug={eventQuery.data?.slug}
+        status={eventQuery.data?.status}
+      />
       {eventQuery.data?.maxRegistrations && (
         <div className="mb-5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
           Event maximum registration limit: <strong>{eventQuery.data.maxRegistrations}</strong>{' '}
@@ -321,9 +343,7 @@ export function TicketCategoriesPage() {
         {/* Categories List */}
         <section className="space-y-4 lg:col-span-7">
           {ticketsQuery.isLoading ? (
-            <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-16">
-              <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
-            </div>
+            <CardGridSkeleton count={2} />
           ) : tickets.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
               <Ticket className="mx-auto h-10 w-10 text-slate-400" />
@@ -427,11 +447,7 @@ export function TicketCategoriesPage() {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm(`Delete ticket category "${ticket.name}"?`)) {
-                          deleteMutation.mutate(ticket.id);
-                        }
-                      }}
+                      onClick={() => setTicketToDelete(ticket)}
                       className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -444,6 +460,21 @@ export function TicketCategoriesPage() {
           )}
         </section>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(ticketToDelete)}
+        title="Delete ticket category?"
+        description={`Remove "${ticketToDelete?.name ?? ''}" permanently? This only succeeds if no registrations depend on it.`}
+        confirmLabel="Delete Category"
+        variant="danger"
+        isConfirming={deleteMutation.isPending}
+        onCancel={() => setTicketToDelete(null)}
+        onConfirm={() => {
+          if (ticketToDelete) {
+            deleteMutation.mutate(ticketToDelete.id);
+          }
+        }}
+      />
     </AppLayout>
   );
 }

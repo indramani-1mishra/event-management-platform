@@ -3,6 +3,9 @@ import { ArrowLeft, Download, Eye, Loader2, Lock, LockOpen, Search, Users, X } f
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { EventWorkflowStepper } from '../components/events/EventWorkflowStepper';
+import { TableSkeleton } from '../components/ui/Skeleton';
+import { useToast } from '../context/toastContextValue';
 import { getApiErrorMessage } from '../services/authApi';
 import { getEventById, updateEvent } from '../services/eventApi';
 import { downloadParticipantsCsv, listEventParticipants } from '../services/participantApi';
@@ -11,6 +14,7 @@ import type { ParticipantItem } from '../types/participant';
 export function EventParticipantsPage() {
   const { id: eventId = '' } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
+  const { showSuccess, showError } = useToast();
 
   const [search, setSearch] = useState('');
   const [ticketCategoryId, setTicketCategoryId] = useState('');
@@ -40,9 +44,17 @@ export function EventParticipantsPage() {
 
   const toggleRegistrationMutation = useMutation({
     mutationFn: (isRegistrationClosed: boolean) => updateEvent(eventId, { isRegistrationClosed }),
-    onSuccess: async () => {
+    onSuccess: async (updated) => {
       await queryClient.invalidateQueries({ queryKey: ['events', eventId] });
       await queryClient.invalidateQueries({ queryKey: ['events'] });
+      showSuccess(
+        updated.isRegistrationClosed
+          ? 'Registrations closed for this event.'
+          : 'Registrations reopened for this event.'
+      );
+    },
+    onError: (err) => {
+      showError(getApiErrorMessage(err, 'Failed to update registration status'));
     },
   });
 
@@ -56,8 +68,11 @@ export function EventParticipantsPage() {
         startDate,
         endDate,
       });
+      showSuccess('Participants CSV downloaded.');
     } catch (err: unknown) {
-      setExportError(getApiErrorMessage(err, 'Failed to export CSV'));
+      const message = getApiErrorMessage(err, 'Failed to export CSV');
+      setExportError(message);
+      showError(message);
     } finally {
       setExporting(false);
     }
@@ -125,6 +140,7 @@ export function EventParticipantsPage() {
         </>
       }
     >
+      <EventWorkflowStepper eventId={eventId} slug={event?.slug} status={event?.status} />
       {/* Per-event stats */}
       {summary && (
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -227,9 +243,7 @@ export function EventParticipantsPage() {
 
       {/* Participants Table */}
       {participantsQuery.isLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
-        </div>
+        <TableSkeleton rows={5} />
       ) : participantsQuery.isError ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
           {getApiErrorMessage(participantsQuery.error, 'Failed to load participants')}

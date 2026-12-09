@@ -12,7 +12,9 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { EventWorkflowStepper } from '../components/events/EventWorkflowStepper';
 import { DynamicRegistrationForm } from '../components/forms/DynamicRegistrationForm';
+import { useToast } from '../context/toastContextValue';
 import { getApiErrorMessage } from '../services/authApi';
 import { getEventById } from '../services/eventApi';
 import { getRegistrationForm, saveRegistrationForm } from '../services/registrationFormApi';
@@ -29,6 +31,7 @@ const ALL_FIELD_TYPES = Object.keys(FIELD_TYPE_LABELS) as FormFieldType[];
 
 export function FormBuilderPage() {
   const { id: eventId = '' } = useParams<{ id: string }>();
+  const { showSuccess, showError } = useToast();
 
   const [fields, setFields] = useState<FormFieldConfig[]>([]);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
@@ -64,6 +67,10 @@ export function FormBuilderPage() {
     onSuccess: (saved) => {
       setFields(saved.fields);
       setSavedNotice(true);
+      showSuccess('Registration form saved.');
+    },
+    onError: (err) => {
+      showError(getApiErrorMessage(err, 'Failed to save registration form'));
     },
   });
 
@@ -144,6 +151,11 @@ export function FormBuilderPage() {
         </>
       }
     >
+      <EventWorkflowStepper
+        eventId={eventId}
+        slug={eventQuery.data?.slug}
+        status={eventQuery.data?.status}
+      />
       {savedNotice && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           <CheckCircle2 className="h-4 w-4 shrink-0" />

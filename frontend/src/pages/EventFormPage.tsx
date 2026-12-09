@@ -6,7 +6,10 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { AppLayout } from '../components/AppLayout';
+import { EventWorkflowStepper } from '../components/events/EventWorkflowStepper';
+import { CardGridSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../context/authContextValue';
+import { useToast } from '../context/toastContextValue';
 import { getApiErrorMessage } from '../services/authApi';
 import {
   createEvent,
@@ -70,6 +73,7 @@ export function EventFormPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { organization } = useAuth();
+  const { showSuccess } = useToast();
   const [uploadingField, setUploadingField] = useState<'banner' | 'logo' | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -191,9 +195,15 @@ export function EventFormPage() {
       }
       return createEvent(payload);
     },
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ['events'] });
-      navigate('/events');
+      if (isEditing) {
+        showSuccess('Event details updated.');
+        navigate('/events');
+      } else {
+        showSuccess('Event created! Next, customize your landing page.');
+        navigate(`/events/${saved.id}/landing-page`);
+      }
     },
   });
 
@@ -221,9 +231,7 @@ export function EventFormPage() {
   if (isEditing && isLoadingEvent) {
     return (
       <AppLayout title="Edit Event">
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
-        </div>
+        <CardGridSkeleton count={2} />
       </AppLayout>
     );
   }
@@ -242,6 +250,13 @@ export function EventFormPage() {
         </Link>
       }
     >
+      {isEditing && id && (
+        <EventWorkflowStepper
+          eventId={id}
+          slug={existingEvent?.slug}
+          status={existingEvent?.status}
+        />
+      )}
       <form
         onSubmit={handleSubmit((values) => saveMutation.mutate(values))}
         className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"

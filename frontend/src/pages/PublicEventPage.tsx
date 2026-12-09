@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Building2, CalendarX2, Loader2, Ticket } from 'lucide-react';
+import { AlertCircle, Building2, CalendarX2, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DynamicRegistrationForm } from '../components/forms/DynamicRegistrationForm';
 import { LandingPageRenderer } from '../components/landing/LandingPageRenderer';
+import { CardGridSkeleton } from '../components/ui/Skeleton';
 import { getApiErrorMessage } from '../services/authApi';
 import { resolveMediaUrl } from '../services/eventApi';
 import { getPublicEventBySlug } from '../services/publicEventApi';
@@ -59,10 +60,14 @@ export function PublicEventPage() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
-          Loading event page...
+      <main className="min-h-screen bg-slate-50 px-4 py-10">
+        <div className="mx-auto max-w-5xl space-y-6">
+          <div className="animate-pulse rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <div className="h-4 w-32 rounded bg-slate-200" />
+            <div className="mt-4 h-9 w-2/3 rounded bg-slate-200" />
+            <div className="mt-3 h-4 w-1/2 rounded bg-slate-100" />
+          </div>
+          <CardGridSkeleton count={2} />
         </div>
       </main>
     );

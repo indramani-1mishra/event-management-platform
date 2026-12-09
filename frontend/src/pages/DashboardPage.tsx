@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, CalendarCheck2, CalendarClock, Loader2, Plus, Users } from 'lucide-react';
+import { Calendar, CalendarCheck2, CalendarClock, Plus, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { DashboardEventCard } from '../components/dashboard/DashboardEventCard';
 import { StatCard } from '../components/dashboard/StatCard';
+import { StatCardsSkeleton, TableSkeleton } from '../components/ui/Skeleton';
 import { getApiErrorMessage } from '../services/authApi';
 import { getOrganizationDashboard } from '../services/dashboardApi';
 
@@ -28,8 +29,9 @@ export function DashboardPage() {
       }
     >
       {isLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-20">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+        <div className="space-y-6">
+          <StatCardsSkeleton />
+          <TableSkeleton rows={4} />
         </div>
       ) : isError || !data ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">

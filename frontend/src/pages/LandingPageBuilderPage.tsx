@@ -16,8 +16,10 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { EventWorkflowStepper } from '../components/events/EventWorkflowStepper';
 import { LandingPageRenderer } from '../components/landing/LandingPageRenderer';
 import { SectionEditor } from '../components/landing/SectionEditor';
+import { useToast } from '../context/toastContextValue';
 import { getApiErrorMessage } from '../services/authApi';
 import { getEventById } from '../services/eventApi';
 import { getLandingPage, saveLandingPage } from '../services/landingPageApi';
@@ -42,6 +44,7 @@ const ALL_SECTION_TYPES = Object.keys(SECTION_TYPE_LABELS) as LandingPageSection
 
 export function LandingPageBuilderPage() {
   const { id: eventId = '' } = useParams<{ id: string }>();
+  const { showSuccess, showError } = useToast();
 
   const [template, setTemplate] = useState<LandingPageTemplate>('modern');
   const [theme, setTheme] = useState<LandingPageTheme>({
@@ -88,6 +91,10 @@ export function LandingPageBuilderPage() {
     onSuccess: (saved) => {
       setSections(saved.sections);
       setSavedNotice(true);
+      showSuccess('Landing page saved.');
+    },
+    onError: (err) => {
+      showError(getApiErrorMessage(err, 'Failed to save landing page'));
     },
   });
 
@@ -195,6 +202,11 @@ export function LandingPageBuilderPage() {
         </>
       }
     >
+      <EventWorkflowStepper
+        eventId={eventId}
+        slug={eventQuery.data.slug}
+        status={eventQuery.data.status}
+      />
       {savedNotice && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           <CheckCircle2 className="h-4 w-4 shrink-0" />

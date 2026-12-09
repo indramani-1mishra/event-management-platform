@@ -2,11 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Calendar,
   ClipboardList,
+  Copy,
   Edit3,
   ExternalLink,
   Globe,
   LayoutTemplate,
-  Loader2,
   MapPin,
   Plus,
   Search,
@@ -17,6 +17,9 @@ import {
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { CardGridSkeleton } from '../components/ui/Skeleton';
+import { useToast } from '../context/toastContextValue';
 import { getApiErrorMessage } from '../services/authApi';
 import { deleteEvent, listEvents, resolveMediaUrl, updateEvent } from '../services/eventApi';
 import type { EventItem, EventStatus } from '../types/event';
@@ -29,9 +32,12 @@ const STATUS_BADGES: Record<EventStatus, string> = {
 
 export function EventsPage() {
   const queryClient = useQueryClient();
+  const { showSuccess, showError } = useToast();
   const [statusFilter, setStatusFilter] = useState<'all' | EventStatus>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [eventToDelete, setEventToDelete] = useState<EventItem | null>(null);
+  const [eventToCancel, setEventToCancel] = useState<EventItem | null>(null);
 
   const {
     data: events = [],
@@ -50,12 +56,17 @@ export function EventsPage() {
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: EventStatus }) =>
       updateEvent(id, { status }),
-    onSuccess: async () => {
+    onSuccess: async (updated) => {
       setActionError(null);
+      setEventToCancel(null);
+      showSuccess(`Event "${updated.name}" marked as ${updated.status}.`);
       await queryClient.invalidateQueries({ queryKey: ['events'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err) => {
-      setActionError(getApiErrorMessage(err, 'Failed to update event status'));
+      const msg = getApiErrorMessage(err, 'Failed to update event status');
+      setActionError(msg);
+      showError(msg);
     },
   });
 
@@ -63,18 +74,26 @@ export function EventsPage() {
     mutationFn: deleteEvent,
     onSuccess: async () => {
       setActionError(null);
+      setEventToDelete(null);
+      showSuccess('Event deleted successfully.');
       await queryClient.invalidateQueries({ queryKey: ['events'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err) => {
-      setActionError(getApiErrorMessage(err, 'Failed to delete event'));
+      const msg = getApiErrorMessage(err, 'Failed to delete event');
+      setActionError(msg);
+      showError(msg);
     },
   });
 
-  const handleDelete = (event: EventItem): void => {
-    if (!window.confirm(`Delete "${event.name}"? This cannot be undone.`)) {
-      return;
+  const copyPublicLink = async (slug: string): Promise<void> => {
+    const url = `${window.location.origin}/event/${slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showSuccess('Public event link copied to clipboard.');
+    } catch {
+      showError('Could not copy link automatically.');
     }
-    deleteMutation.mutate(event.id);
   };
 
   return (
@@ -132,9 +151,7 @@ export function EventsPage() {
       )}
 
       {isLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
-        </div>
+        <CardGridSkeleton count={4} />
       ) : isError ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
           {getApiErrorMessage(error, 'Failed to load events')}
@@ -246,15 +263,25 @@ export function EventsPage() {
                   </Link>
 
                   {event.status === 'published' && (
-                    <Link
-                      to={`/event/${event.slug}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Public Link
-                    </Link>
+                    <>
+                      <Link
+                        to={`/event/${event.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        Public Link
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => void copyPublicLink(event.slug)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy
+                      </button>
+                    </>
                   )}
 
                   {event.status !== 'published' && (
@@ -283,7 +310,7 @@ export function EventsPage() {
                     <button
                       type="button"
                       disabled={statusMutation.isPending}
-                      onClick={() => statusMutation.mutate({ id: event.id, status: 'cancelled' })}
+                      onClick={() => setEventToCancel(event)}
                       className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-60"
                     >
                       Cancel
@@ -293,7 +320,7 @@ export function EventsPage() {
                   <button
                     type="button"
                     disabled={deleteMutation.isPending}
-                    onClick={() => handleDelete(event)}
+                    onClick={() => setEventToDelete(event)}
                     className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-60"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -305,6 +332,34 @@ export function EventsPage() {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(eventToDelete)}
+        title="Delete Event"
+        description={`Are you sure you want to permanently delete "${eventToDelete?.name ?? ''}"? This action cannot be undone.`}
+        confirmLabel="Delete Event"
+        isConfirming={deleteMutation.isPending}
+        onConfirm={() => {
+          if (eventToDelete) {
+            deleteMutation.mutate(eventToDelete.id);
+          }
+        }}
+        onCancel={() => setEventToDelete(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(eventToCancel)}
+        title="Cancel Event"
+        description={`Cancel "${eventToCancel?.name ?? ''}"? Its public registration page will become unavailable.`}
+        confirmLabel="Cancel Event"
+        isConfirming={statusMutation.isPending}
+        onConfirm={() => {
+          if (eventToCancel) {
+            statusMutation.mutate({ id: eventToCancel.id, status: 'cancelled' });
+          }
+        }}
+        onCancel={() => setEventToCancel(null)}
+      />
     </AppLayout>
   );
 }

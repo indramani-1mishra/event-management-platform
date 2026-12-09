@@ -42,4 +42,5 @@ event-management-platform/
 - [x] **Phase 11:** Participant registration (atomic allocation, duplicate prevention, confirmation email & page)
 - [x] **Phase 12:** Organization dashboard (stats, upcoming/past events, recent registrations)
 - [x] **Phase 13:** Participant management (search, filters, full details, CSV export)
-- [ ] **Phase 14+:** UI/UX polish, testing & security, deployment, and documentation
+- [x] **Phase 14:** UI/UX improvements (toasts, confirmation dialogs, skeleton loaders, workflow stepper)
+- [ ] **Phase 15+:** Testing & security, deployment, and documentation
