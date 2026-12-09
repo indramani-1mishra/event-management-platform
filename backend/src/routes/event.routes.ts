@@ -15,6 +15,7 @@ import {
   updateEventSchema,
 } from '../validators/event.validator';
 import { landingPageRouter } from './landingPage.routes';
+import { registrationFormRouter } from './registrationForm.routes';
 
 const eventRouter = Router();
 
@@ -31,5 +32,6 @@ eventRouter.patch(
 );
 eventRouter.delete('/:id', authorizeEventOwnership('id'), deleteEvent);
 eventRouter.use('/:eventId/landing-page', landingPageRouter);
+eventRouter.use('/:eventId/form', registrationFormRouter);
 
 export { eventRouter };

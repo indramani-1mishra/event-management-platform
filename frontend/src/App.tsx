@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { EventFormPage } from './pages/EventFormPage';
 import { EventsPage } from './pages/EventsPage';
+import { FormBuilderPage } from './pages/FormBuilderPage';
 import { HomePage } from './pages/HomePage';
 import { LandingPageBuilderPage } from './pages/LandingPageBuilderPage';
 import { LoginPage } from './pages/LoginPage';
@@ -19,6 +20,7 @@ export function App() {
         <Route path="/events/new" element={<EventFormPage />} />
         <Route path="/events/:id/edit" element={<EventFormPage />} />
         <Route path="/events/:id/landing-page" element={<LandingPageBuilderPage />} />
+        <Route path="/events/:id/form" element={<FormBuilderPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

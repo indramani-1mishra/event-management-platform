@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Calendar,
+  ClipboardList,
   Edit3,
   Globe,
   LayoutTemplate,
@@ -215,6 +216,14 @@ export function EventsPage() {
                   >
                     <LayoutTemplate className="h-3.5 w-3.5" />
                     Landing Page
+                  </Link>
+
+                  <Link
+                    to={`/events/${event.id}/form`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 hover:bg-sky-100"
+                  >
+                    <ClipboardList className="h-3.5 w-3.5" />
+                    Form Builder
                   </Link>
 
                   {event.status !== 'published' && (
