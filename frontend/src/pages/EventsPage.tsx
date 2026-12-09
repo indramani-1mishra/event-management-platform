@@ -177,81 +177,88 @@ export function EventsPage() {
               key={event.id}
               whileHover={{ y: -3 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition hover:border-indigo-200 hover:shadow-md"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:border-indigo-200 hover:shadow-md"
             >
-              {event.banner && (
-                <img
-                  src={resolveMediaUrl(event.banner)}
-                  alt={event.name}
-                  className="h-40 w-full object-cover"
-                />
-              )}
-
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="text-xs font-medium text-indigo-600">{event.category}</span>
-                    <h2 className="mt-0.5 text-lg font-semibold text-slate-900">{event.name}</h2>
-                  </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_BADGES[event.status]}`}
-                  >
-                    {event.status}
-                  </span>
-                </div>
-
-                <p className="mt-2 line-clamp-2 text-sm text-slate-600">{event.description}</p>
-
-                <div className="mt-4 space-y-1.5 text-xs text-slate-500">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                    <span>
-                      {new Date(event.eventDate).toLocaleDateString()} • {event.startTime} –{' '}
-                      {event.endTime}
+              <div>
+                <div className="relative h-32 w-full overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500">
+                  {event.banner && (
+                    <img
+                      src={resolveMediaUrl(event.banner)}
+                      alt={event.name}
+                      className="h-full w-full object-cover opacity-90"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+                  <div className="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 shadow-xs">
+                      {event.category}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize shadow-xs ${STATUS_BADGES[event.status]}`}
+                    >
+                      {event.status}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {event.locationType === 'online' ? (
-                      <Globe className="h-3.5 w-3.5 text-slate-400" />
-                    ) : (
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                    )}
-                    <span className="capitalize">
-                      {event.locationType}
-                      {event.venue?.city ? ` • ${event.venue.city}` : ''}
-                    </span>
-                  </div>
-                  <p className="font-mono text-[11px] text-slate-400">/event/{event.slug}</p>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                <div className="p-5 pb-3">
+                  <h2 className="text-lg font-bold text-slate-900">{event.name}</h2>
+
+                  <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">{event.description}</p>
+
+                  <div className="mt-4 space-y-1.5 text-xs text-slate-500">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                      <span>
+                        {new Date(event.eventDate).toLocaleDateString()} • {event.startTime} –{' '}
+                        {event.endTime}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {event.locationType === 'online' ? (
+                        <Globe className="h-3.5 w-3.5 text-slate-400" />
+                      ) : (
+                        <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                      )}
+                      <span className="capitalize">
+                        {event.locationType}
+                        {event.venue?.city ? ` • ${event.venue.city}` : ''}
+                      </span>
+                    </div>
+                    <p className="font-mono text-[11px] text-slate-400">/event/{event.slug}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 border-t border-slate-100 bg-slate-50/70 p-4">
+                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
                   <Link
                     to={`/events/${event.id}/edit`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
-                    <Edit3 className="h-3.5 w-3.5" />
+                    <Edit3 className="h-3.5 w-3.5 text-slate-500" />
                     Edit
                   </Link>
 
                   <Link
                     to={`/events/${event.id}/landing-page`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
                   >
                     <LayoutTemplate className="h-3.5 w-3.5" />
-                    Landing Page
+                    Page
                   </Link>
 
                   <Link
                     to={`/events/${event.id}/form`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 hover:bg-sky-100"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100"
                   >
                     <ClipboardList className="h-3.5 w-3.5" />
-                    Form Builder
+                    Form
                   </Link>
 
                   <Link
                     to={`/events/${event.id}/tickets`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-100"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-100"
                   >
                     <Ticket className="h-3.5 w-3.5" />
                     Tickets
@@ -259,19 +266,21 @@ export function EventsPage() {
 
                   <Link
                     to={`/events/${event.id}/participants`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
                   >
                     <Users className="h-3.5 w-3.5" />
-                    Participants
+                    Attendees
                   </Link>
+                </div>
 
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-2.5">
                   {event.status === 'published' && (
                     <>
                       <Link
                         to={`/event/${event.slug}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         Public Link
@@ -279,7 +288,7 @@ export function EventsPage() {
                       <button
                         type="button"
                         onClick={() => void copyPublicLink(event.slug)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                       >
                         <Copy className="h-3.5 w-3.5" />
                         Copy
@@ -292,7 +301,7 @@ export function EventsPage() {
                       type="button"
                       disabled={statusMutation.isPending}
                       onClick={() => statusMutation.mutate({ id: event.id, status: 'published' })}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                     >
                       Publish
                     </button>
@@ -303,7 +312,7 @@ export function EventsPage() {
                       type="button"
                       disabled={statusMutation.isPending}
                       onClick={() => statusMutation.mutate({ id: event.id, status: 'draft' })}
-                      className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-600 disabled:opacity-60"
+                      className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-60"
                     >
                       Unpublish
                     </button>
@@ -314,7 +323,7 @@ export function EventsPage() {
                       type="button"
                       disabled={statusMutation.isPending}
                       onClick={() => setEventToCancel(event)}
-                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                      className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
                     >
                       Cancel
                     </button>
@@ -324,7 +333,7 @@ export function EventsPage() {
                     type="button"
                     disabled={deleteMutation.isPending}
                     onClick={() => setEventToDelete(event)}
-                    className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                    className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete

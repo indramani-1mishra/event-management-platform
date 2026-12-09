@@ -10,31 +10,39 @@ interface EventWorkflowStepperProps {
 
 export function EventWorkflowStepper({ eventId, slug, status }: EventWorkflowStepperProps) {
   const steps = [
-    { to: `/events/${eventId}/edit`, label: '1. Event Details', icon: Edit3 },
-    { to: `/events/${eventId}/landing-page`, label: '2. Landing Page', icon: LayoutTemplate },
-    { to: `/events/${eventId}/form`, label: '3. Form Builder', icon: ClipboardList },
-    { to: `/events/${eventId}/tickets`, label: '4. Ticket Tiers', icon: Ticket },
-    { to: `/events/${eventId}/participants`, label: '5. Participants', icon: Users },
+    { to: `/events/${eventId}/edit`, step: '1', label: 'Details', icon: Edit3 },
+    {
+      to: `/events/${eventId}/landing-page`,
+      step: '2',
+      label: 'Landing Page',
+      icon: LayoutTemplate,
+    },
+    { to: `/events/${eventId}/form`, step: '3', label: 'Reg. Form', icon: ClipboardList },
+    { to: `/events/${eventId}/tickets`, step: '4', label: 'Ticket Tiers', icon: Ticket },
+    { to: `/events/${eventId}/participants`, step: '5', label: 'Attendees & CSV', icon: Users },
   ];
 
   return (
     <nav
       aria-label="Event configuration workflow"
-      className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xs"
+      className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-100 bg-white p-2.5 shadow-sm"
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        {steps.map(({ to, label, icon: Icon }) => (
+        {steps.map(({ to, step, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
-              `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
+              `inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                 isActive
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/20'
+                  : 'text-slate-600 hover:bg-indigo-50/70 hover:text-indigo-700'
               }`
             }
           >
+            <span className="inline-flex h-4.5 w-4.5 items-center justify-center rounded-full bg-current/15 text-[10px] font-bold">
+              {step}
+            </span>
             <Icon className="h-3.5 w-3.5" />
             {label}
           </NavLink>
@@ -46,9 +54,10 @@ export function EventWorkflowStepper({ eventId, slug, status }: EventWorkflowSte
           to={`/event/${slug}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
         >
-          Live Page
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+          Open Public Page
           <ExternalLink className="h-3.5 w-3.5" />
         </Link>
       )}

@@ -4,8 +4,11 @@ import {
   Calendar,
   CalendarCheck2,
   CalendarClock,
+  ClipboardList,
+  LayoutTemplate,
   Plus,
   Sparkles,
+  Ticket,
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -24,6 +27,51 @@ export function DashboardPage() {
     queryKey: ['dashboard'],
     queryFn: getOrganizationDashboard,
   });
+
+  const featuredEvent = data?.upcomingEvents[0] ?? data?.pastEvents[0] ?? null;
+
+  const studioTools = [
+    {
+      title: 'Event Setup',
+      description: 'Details, schedule, venue & slug',
+      to: featuredEvent ? `/events/${featuredEvent.id}/edit` : '/events/new',
+      icon: Calendar,
+      badge: 'bg-indigo-100 text-indigo-700',
+      border: 'hover:border-indigo-300',
+    },
+    {
+      title: 'Landing Page',
+      description: '9 visual sections, colors & fonts',
+      to: featuredEvent ? `/events/${featuredEvent.id}/landing-page` : '/events/new',
+      icon: LayoutTemplate,
+      badge: 'bg-violet-100 text-violet-700',
+      border: 'hover:border-violet-300',
+    },
+    {
+      title: 'Form Builder',
+      description: 'Custom participant fields & rules',
+      to: featuredEvent ? `/events/${featuredEvent.id}/form` : '/events/new',
+      icon: ClipboardList,
+      badge: 'bg-sky-100 text-sky-700',
+      border: 'hover:border-sky-300',
+    },
+    {
+      title: 'Tickets & Limits',
+      description: 'Free tiers, dates & atomic seats',
+      to: featuredEvent ? `/events/${featuredEvent.id}/tickets` : '/events/new',
+      icon: Ticket,
+      badge: 'bg-emerald-100 text-emerald-700',
+      border: 'hover:border-emerald-300',
+    },
+    {
+      title: 'Attendees & CSV',
+      description: 'Filter, inspect & export sheets',
+      to: featuredEvent ? `/events/${featuredEvent.id}/participants` : '/events',
+      icon: Users,
+      badge: 'bg-amber-100 text-amber-800',
+      border: 'hover:border-amber-300',
+    },
+  ];
 
   return (
     <AppLayout
@@ -50,37 +98,37 @@ export function DashboardPage() {
         </div>
       ) : (
         <div className="space-y-8">
-          {/* Welcome Banner */}
-          <div className="bg-grid-dark relative overflow-hidden rounded-2xl bg-slate-900 p-6 text-white shadow-md sm:p-7">
-            <div className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full bg-indigo-500/30 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-sky-500/20 blur-3xl" />
+          {/* Welcome Hero Banner */}
+          <div className="bg-grid-dark relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 p-6 text-white shadow-md sm:p-7">
+            <div className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full bg-indigo-500/35 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-sky-400/25 blur-3xl" />
 
             <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-center">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-200">
                   <Sparkles className="h-3.5 w-3.5" />
                   Organization Command Center
                 </span>
-                <h2 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
+                <h2 className="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl">
                   Welcome back, {organization?.name ?? 'Organizer'}
                 </h2>
-                <p className="mt-1 max-w-xl text-sm text-slate-300">
-                  Build high-converting event pages, configure dynamic forms, and monitor attendee
-                  registrations in real time.
+                <p className="mt-1.5 max-w-xl text-sm text-indigo-100/80">
+                  Build no-code event microsites, configure dynamic registration forms, enforce
+                  ticket caps, and export participant CSVs from one place.
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-2.5">
                 <Link
                   to="/events/new"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 shadow-xs transition hover:bg-indigo-50 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-indigo-950 shadow-sm transition hover:bg-indigo-50 sm:text-sm"
                 >
                   Launch New Event
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/events"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 sm:text-sm"
                 >
                   All Events
                 </Link>
@@ -96,6 +144,7 @@ export function DashboardPage() {
                 value={data.stats.totalEvents}
                 icon={Calendar}
                 accentClass="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white"
+                topBarClass="from-indigo-500 to-violet-500"
                 hint="All drafts & published"
               />
             </StaggerItem>
@@ -105,6 +154,7 @@ export function DashboardPage() {
                 value={data.stats.activeEvents}
                 icon={CalendarCheck2}
                 accentClass="bg-gradient-to-br from-emerald-500 to-teal-600 text-white"
+                topBarClass="from-emerald-500 to-teal-400"
                 hint="Open for public viewing"
               />
             </StaggerItem>
@@ -114,6 +164,7 @@ export function DashboardPage() {
                 value={data.stats.totalRegistrations}
                 icon={Users}
                 accentClass="bg-gradient-to-br from-sky-500 to-blue-600 text-white"
+                topBarClass="from-sky-500 to-blue-500"
                 hint="Verified attendee passes"
               />
             </StaggerItem>
@@ -123,10 +174,58 @@ export function DashboardPage() {
                 value={data.stats.upcomingEventsCount}
                 icon={CalendarClock}
                 accentClass="bg-gradient-to-br from-violet-500 to-purple-600 text-white"
+                topBarClass="from-violet-500 to-fuchsia-500"
                 hint="Scheduled ahead"
               />
             </StaggerItem>
           </StaggerContainer>
+
+          {/* Interactive Organization Studio Quick-Access Bar */}
+          <section className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Organization Studio Modules</h2>
+                <p className="text-xs text-slate-500">
+                  {featuredEvent
+                    ? `Quick launch tools for "${featuredEvent.name}"`
+                    : 'Create your first event to unlock every module below'}
+                </p>
+              </div>
+              {featuredEvent && featuredEvent.status === 'published' && (
+                <Link
+                  to={`/event/${featuredEvent.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Live: /event/{featuredEvent.slug}
+                </Link>
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {studioTools.map(({ title, description, to, icon: Icon, badge, border }) => (
+                <Link
+                  key={title}
+                  to={to}
+                  className={`group flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-sm ${border}`}
+                >
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${badge}`}
+                  >
+                    <Icon className="h-4.5 w-4.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-700">
+                      {title}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{description}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
 
           {/* Upcoming Events */}
           <section className="space-y-4">
@@ -136,7 +235,7 @@ export function DashboardPage() {
                   Upcoming Events ({data.upcomingEvents.length})
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Quick access to edit landing pages, forms, and ticket limits.
+                  Manage event pages, dynamic forms, ticket limits, and live attendees.
                 </p>
               </div>
               <Link
@@ -156,7 +255,7 @@ export function DashboardPage() {
                 .
               </div>
             ) : (
-              <StaggerContainer className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {data.upcomingEvents.map((event) => (
                   <StaggerItem key={event.id}>
                     <DashboardEventCard event={event} />
@@ -177,7 +276,7 @@ export function DashboardPage() {
                 No past events yet.
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {data.pastEvents.map((event) => (
                   <DashboardEventCard key={event.id} event={event} />
                 ))}
@@ -198,7 +297,7 @@ export function DashboardPage() {
                 registrations.
               </div>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+              <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                     <thead className="bg-slate-50/90 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
@@ -214,7 +313,7 @@ export function DashboardPage() {
                       {data.recentRegistrations.map((reg) => {
                         const initial = reg.participantName.charAt(0).toUpperCase() || 'A';
                         return (
-                          <tr key={reg.id} className="transition hover:bg-slate-50/80">
+                          <tr key={reg.id} className="transition hover:bg-indigo-50/30">
                             <td className="px-4 py-3.5 font-mono text-xs font-semibold text-indigo-700">
                               <span className="rounded-md bg-indigo-50 px-2 py-1">
                                 {reg.registrationId}
@@ -222,11 +321,11 @@ export function DashboardPage() {
                             </td>
                             <td className="px-4 py-3.5">
                               <div className="flex items-center gap-2.5">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">
                                   {initial}
                                 </span>
                                 <div>
-                                  <p className="font-medium text-slate-900">
+                                  <p className="font-semibold text-slate-900">
                                     {reg.participantName}
                                   </p>
                                   {reg.participantEmail && (
@@ -239,7 +338,7 @@ export function DashboardPage() {
                               {reg.eventName}
                             </td>
                             <td className="px-4 py-3.5">
-                              <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700">
+                              <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
                                 {reg.ticketCategoryName}
                               </span>
                             </td>
