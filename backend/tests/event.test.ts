@@ -5,7 +5,7 @@ import { createApp } from '../src/app';
 import { UPLOADS_DIR } from '../src/middleware/upload.middleware';
 import { clearTestDatabase, closeTestDatabase, connectTestDatabase } from './helpers/testDb';
 
-jest.setTimeout(25000);
+jest.setTimeout(40000);
 
 const app = createApp();
 

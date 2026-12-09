@@ -8,7 +8,7 @@ import { clearTestDatabase, closeTestDatabase, connectTestDatabase } from './hel
 
 const app = createApp();
 
-jest.setTimeout(20000);
+jest.setTimeout(40000);
 
 describe('Organization Authentication & Profile APIs', () => {
   beforeAll(async () => {

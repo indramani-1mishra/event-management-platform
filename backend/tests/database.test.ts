@@ -36,7 +36,7 @@ describe('Database Configuration', () => {
       'mongodb+srv://user:pass@cluster.mongodb.net/',
       expect.objectContaining({
         dbName: 'event_management_platform',
-        serverSelectionTimeoutMS: 5000,
+        serverSelectionTimeoutMS: 20000,
       })
     );
 

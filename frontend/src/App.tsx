@@ -3,6 +3,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { EventFormPage } from './pages/EventFormPage';
 import { EventsPage } from './pages/EventsPage';
 import { HomePage } from './pages/HomePage';
+import { LandingPageBuilderPage } from './pages/LandingPageBuilderPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -17,6 +18,7 @@ export function App() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/new" element={<EventFormPage />} />
         <Route path="/events/:id/edit" element={<EventFormPage />} />
+        <Route path="/events/:id/landing-page" element={<LandingPageBuilderPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

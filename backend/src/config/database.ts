@@ -78,7 +78,8 @@ export async function connectDatabase(
   try {
     return await mongoose.connect(uri, {
       dbName: dbName ?? 'event_management_platform',
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 20000,
+      socketTimeoutMS: 45000,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to connect to MongoDB';

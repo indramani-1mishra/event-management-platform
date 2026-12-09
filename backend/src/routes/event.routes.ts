@@ -14,6 +14,7 @@ import {
   listEventsQuerySchema,
   updateEventSchema,
 } from '../validators/event.validator';
+import { landingPageRouter } from './landingPage.routes';
 
 const eventRouter = Router();
 
@@ -29,5 +30,6 @@ eventRouter.patch(
   updateEvent
 );
 eventRouter.delete('/:id', authorizeEventOwnership('id'), deleteEvent);
+eventRouter.use('/:eventId/landing-page', landingPageRouter);
 
 export { eventRouter };

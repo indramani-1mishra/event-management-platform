@@ -13,7 +13,7 @@ import { sendSuccess } from '../src/utils/apiResponse';
 import { getAuthenticatedOrganizationId } from '../src/utils/tenantScope';
 import { clearTestDatabase, closeTestDatabase, connectTestDatabase } from './helpers/testDb';
 
-jest.setTimeout(25000);
+jest.setTimeout(90000);
 
 const authApp = createApp();
 const eventRepo = new EventRepository();

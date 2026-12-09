@@ -1,5 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calendar, Edit3, Globe, Loader2, MapPin, Plus, Search, Trash2 } from 'lucide-react';
+import {
+  Calendar,
+  Edit3,
+  Globe,
+  LayoutTemplate,
+  Loader2,
+  MapPin,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
@@ -197,6 +207,14 @@ export function EventsPage() {
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     Edit
+                  </Link>
+
+                  <Link
+                    to={`/events/${event.id}/landing-page`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                  >
+                    <LayoutTemplate className="h-3.5 w-3.5" />
+                    Landing Page
                   </Link>
 
                   {event.status !== 'published' && (
