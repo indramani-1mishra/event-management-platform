@@ -75,6 +75,12 @@ export function DashboardEventCard({ event }: DashboardEventCardProps) {
         >
           Tickets
         </Link>
+        <Link
+          to={`/events/${event.id}/participants`}
+          className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+        >
+          Participants
+        </Link>
         {event.status === 'published' && (
           <Link
             to={`/event/${event.slug}`}

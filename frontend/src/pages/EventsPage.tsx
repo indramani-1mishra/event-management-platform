@@ -12,6 +12,7 @@ import {
   Search,
   Ticket,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -234,6 +235,14 @@ export function EventsPage() {
                   >
                     <Ticket className="h-3.5 w-3.5" />
                     Tickets
+                  </Link>
+
+                  <Link
+                    to={`/events/${event.id}/participants`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    <Users className="h-3.5 w-3.5" />
+                    Participants
                   </Link>
 
                   {event.status === 'published' && (

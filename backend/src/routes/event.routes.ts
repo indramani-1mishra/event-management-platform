@@ -15,6 +15,7 @@ import {
   updateEventSchema,
 } from '../validators/event.validator';
 import { landingPageRouter } from './landingPage.routes';
+import { participantRouter } from './participant.routes';
 import { registrationFormRouter } from './registrationForm.routes';
 import { ticketCategoryRouter } from './ticketCategory.routes';
 
@@ -35,5 +36,6 @@ eventRouter.delete('/:id', authorizeEventOwnership('id'), deleteEvent);
 eventRouter.use('/:eventId/landing-page', landingPageRouter);
 eventRouter.use('/:eventId/form', registrationFormRouter);
 eventRouter.use('/:eventId/tickets', ticketCategoryRouter);
+eventRouter.use('/:eventId/participants', participantRouter);
 
 export { eventRouter };

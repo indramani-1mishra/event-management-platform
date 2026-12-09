@@ -41,4 +41,5 @@ event-management-platform/
 - [x] **Phase 10:** Public event website (`/event/:slug`)
 - [x] **Phase 11:** Participant registration (atomic allocation, duplicate prevention, confirmation email & page)
 - [x] **Phase 12:** Organization dashboard (stats, upcoming/past events, recent registrations)
-- [ ] **Phase 13+:** Core modules (Participant Management, Testing, Deployment)
+- [x] **Phase 13:** Participant management (search, filters, full details, CSV export)
+- [ ] **Phase 14+:** UI/UX polish, testing & security, deployment, and documentation
