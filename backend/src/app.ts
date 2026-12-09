@@ -11,6 +11,9 @@ import { apiRouter } from './routes';
 export function createApp(): Express {
   const app = express();
 
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -18,7 +21,18 @@ export function createApp(): Express {
   );
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: (origin, callback) => {
+        // Allow same-origin / server-to-server / Postman / test requests with no Origin header
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        if (env.clientOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
     })
   );
