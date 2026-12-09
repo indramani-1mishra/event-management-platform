@@ -52,7 +52,8 @@ export function LoginPage() {
   return (
     <main className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-12">
       {/* Left Showcase Panel */}
-      <section className="bg-grid-dark relative hidden flex-col justify-between overflow-hidden bg-slate-950 p-10 text-white lg:col-span-5 lg:flex">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-slate-950 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 p-10 text-white lg:col-span-5 lg:flex">
+        <div className="bg-grid-dark pointer-events-none absolute inset-0" />
         <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-indigo-600/35 blur-3xl" />
         <div className="pointer-events-none absolute right-0 -bottom-24 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl" />
 

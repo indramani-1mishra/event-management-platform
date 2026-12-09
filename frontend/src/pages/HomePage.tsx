@@ -218,7 +218,8 @@ export function HomePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="bg-grid-dark relative overflow-hidden bg-slate-950 px-4 pt-16 pb-20 text-white sm:px-6 lg:px-8 lg:pt-24 lg:pb-28">
+      <section className="relative overflow-hidden bg-slate-950 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 px-4 pt-16 pb-20 text-white sm:px-6 lg:px-8 lg:pt-24 lg:pb-28">
+        <div className="bg-grid-dark pointer-events-none absolute inset-0" />
         <motion.div
           animate={{ scale: [1, 1.12, 1], opacity: [0.35, 0.55, 0.35] }}
           transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}

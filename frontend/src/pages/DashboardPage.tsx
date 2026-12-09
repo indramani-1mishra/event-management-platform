@@ -124,20 +124,21 @@ export function DashboardPage() {
       ) : (
         <div className="space-y-8">
           {/* Welcome Hero Banner */}
-          <div className="bg-grid-dark relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 p-6 text-white shadow-md sm:p-7">
+          <div className="relative overflow-hidden rounded-2xl bg-slate-950 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 p-6 text-white shadow-lg sm:p-7">
+            <div className="bg-grid-dark pointer-events-none absolute inset-0" />
             <div className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full bg-indigo-500/35 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-sky-400/25 blur-3xl" />
 
             <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-center">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/25 px-3 py-1 text-xs font-semibold text-indigo-100">
                   <span>🎟️</span>
                   Organization Command Center
                 </span>
-                <h2 className="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl">
+                <h2 className="mt-3 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                   Welcome back, {organization?.name ?? 'Organizer'}
                 </h2>
-                <p className="mt-1.5 max-w-xl text-sm text-indigo-100/80">
+                <p className="mt-1.5 max-w-xl text-sm text-indigo-100/90">
                   Build no-code event microsites, configure dynamic registration forms, enforce
                   ticket caps, and export participant CSVs from one place.
                 </p>
@@ -153,7 +154,7 @@ export function DashboardPage() {
                 </Link>
                 <Link
                   to="/events"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300/35 bg-slate-900/70 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-slate-800 sm:text-sm"
                 >
                   All Events
                 </Link>
