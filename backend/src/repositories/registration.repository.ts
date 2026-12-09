@@ -1,0 +1,40 @@
+import {
+  RegistrationModel,
+  type IRegistration,
+  type RegistrationDocument,
+} from '../models/Registration.model';
+import { scopeByOrganization, toObjectId } from '../utils/tenantScope';
+
+export type CreateRegistrationData = Omit<IRegistration, 'createdAt' | 'updatedAt'>;
+
+export class RegistrationRepository {
+  async findByIdForOrganization(
+    registrationId: string,
+    organizationId: string
+  ): Promise<RegistrationDocument | null> {
+    return RegistrationModel.findOne(
+      scopeByOrganization(organizationId, {
+        _id: toObjectId(registrationId, 'registration ID'),
+      })
+    ).exec();
+  }
+
+  async findAllByOrganization(organizationId: string): Promise<RegistrationDocument[]> {
+    return RegistrationModel.find(scopeByOrganization(organizationId))
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
+  async findAllByEventForOrganization(
+    eventId: string,
+    organizationId: string
+  ): Promise<RegistrationDocument[]> {
+    return RegistrationModel.find(
+      scopeByOrganization(organizationId, {
+        eventId: toObjectId(eventId, 'event ID'),
+      })
+    )
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+}

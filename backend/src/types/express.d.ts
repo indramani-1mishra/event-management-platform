@@ -1,3 +1,5 @@
+import type { EventDocument } from '../models/Event.model';
+
 export interface PublicOrganization {
   id: string;
   name: string;
@@ -15,6 +17,7 @@ declare global {
     interface Request {
       organizationId?: string;
       organization?: PublicOrganization;
+      ownedEvent?: EventDocument;
     }
   }
 }
