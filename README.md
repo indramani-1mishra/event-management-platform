@@ -1,0 +1,35 @@
+# Event Management & Registration Platform
+
+A multi-tenant full-stack Event Management & Registration Platform built with the MERN stack and TypeScript. Organizations can sign up, create and manage events, build custom no-code event landing pages, configure dynamic registration forms, manage free ticket categories with concurrency-safe capacity limits, publish public event pages, and manage/export participant registrations.
+
+## Tech Stack
+
+- **Frontend:** React, Vite, TypeScript, Tailwind CSS, React Router, Axios, TanStack Query, React Hook Form, Zod, Lucide React
+- **Backend:** Node.js, Express, TypeScript, Mongoose, JWT (HTTP-only cookies), bcrypt, Zod, Nodemailer, Multer
+- **Database:** MongoDB Atlas
+- **Testing:** Jest, Supertest
+- **Deployment Targets:** Vercel (Frontend), AWS EC2 (Backend), MongoDB Atlas (Database)
+
+## Architecture
+
+- **Backend Pattern:** MVC + Service + Repository pattern for clean separation of HTTP handling, business logic, and database queries
+- **Multi-Tenancy:** Organization-scoped data isolation enforced on the server from authenticated JWT context
+
+## Project Structure
+
+```text
+event-management-platform/
+├── frontend/     # React + Vite + TypeScript client application
+├── backend/      # Node.js + Express + TypeScript REST API
+├── docs/         # Database diagrams, API documentation, and notes
+├── .gitignore
+└── README.md
+```
+
+## Development Status
+
+- [x] **Phase 0:** Project initialization and Git repository setup
+- [ ] **Phase 1:** Frontend and backend setup
+- [ ] **Phase 2:** MongoDB Atlas connection
+- [ ] **Phase 3:** Database schemas and relationships
+- [ ] **Phase 4+:** Core modules (Auth, Multi-tenancy, Events, Landing Page Builder, Form Builder, Tickets, Public Pages, Registration, Dashboard, Participants, Testing, Deployment)
