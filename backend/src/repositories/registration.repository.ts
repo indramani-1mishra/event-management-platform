@@ -37,4 +37,17 @@ export class RegistrationRepository {
       .sort({ createdAt: -1 })
       .exec();
   }
+
+  async existsConfirmedByEventAndEmail(eventId: string, email: string): Promise<boolean> {
+    const found = await RegistrationModel.exists({
+      eventId: toObjectId(eventId, 'event ID'),
+      participantEmail: email.toLowerCase().trim(),
+      status: 'confirmed',
+    }).exec();
+    return found !== null;
+  }
+
+  async create(data: CreateRegistrationData): Promise<RegistrationDocument> {
+    return RegistrationModel.create(data);
+  }
 }

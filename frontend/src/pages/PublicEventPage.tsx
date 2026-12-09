@@ -1,17 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, Building2, CalendarX2, CheckCircle2, Loader2, Ticket } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertCircle, Building2, CalendarX2, Loader2, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DynamicRegistrationForm } from '../components/forms/DynamicRegistrationForm';
 import { LandingPageRenderer } from '../components/landing/LandingPageRenderer';
+import { getApiErrorMessage } from '../services/authApi';
 import { resolveMediaUrl } from '../services/eventApi';
 import { getPublicEventBySlug } from '../services/publicEventApi';
+import { getConfirmationStorageKey, registerForEvent } from '../services/publicRegistrationApi';
 import type { DynamicFormValues } from '../types/registrationForm';
 
 export function PublicEventPage() {
   const { slug = '' } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [selectedTicketId, setSelectedTicketId] = useState<string>('');
-  const [previewNotice, setPreviewNotice] = useState<string | null>(null);
+  const [selectionError, setSelectionError] = useState<string | null>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['publicEvent', slug],
@@ -28,6 +32,23 @@ export function PublicEventPage() {
       }
     }
   }, [data, selectedTicketId]);
+
+  const registerMutation = useMutation({
+    mutationFn: (values: DynamicFormValues) =>
+      registerForEvent(slug, {
+        ticketCategoryId: selectedTicketId,
+        participantDetails: values,
+      }),
+    onSuccess: async (confirmation) => {
+      try {
+        sessionStorage.setItem(getConfirmationStorageKey(slug), JSON.stringify(confirmation));
+      } catch {
+        // Ignore storage quota errors; router state still carries confirmation
+      }
+      await queryClient.invalidateQueries({ queryKey: ['publicEvent', slug] });
+      navigate(`/event/${slug}/confirmation`, { state: { confirmation } });
+    },
+  });
 
   const scrollToRegistration = (): void => {
     const el = document.getElementById('register-section');
@@ -72,13 +93,11 @@ export function PublicEventPage() {
 
   const handlePublicSubmit = (values: DynamicFormValues): void => {
     if (!selectedTicketId) {
-      setPreviewNotice('Please select an available ticket category first.');
+      setSelectionError('Please select an available ticket category first.');
       return;
     }
-    // Submission endpoint is wired in Phase 11 (Participant Registration)
-    setPreviewNotice(
-      `Ready to register (${Object.keys(values).length} fields validated for selected ticket).`
-    );
+    setSelectionError(null);
+    registerMutation.mutate(values);
   };
 
   return (
@@ -227,16 +246,21 @@ export function PublicEventPage() {
                 2. Participant Details
               </h3>
 
-              {previewNotice && (
-                <div className="mb-4 flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  {previewNotice}
+              {(selectionError || registerMutation.isError) && (
+                <div
+                  role="alert"
+                  className="mb-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  {selectionError ??
+                    getApiErrorMessage(registerMutation.error, 'Registration failed')}
                 </div>
               )}
 
               <DynamicRegistrationForm
                 fields={form.fields}
                 submitLabel="Complete Free Registration"
+                isSubmitting={registerMutation.isPending}
                 onSubmitValues={handlePublicSubmit}
               />
             </div>

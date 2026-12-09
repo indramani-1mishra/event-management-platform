@@ -39,4 +39,5 @@ event-management-platform/
 - [x] **Phase 8:** Dynamic registration form builder (9 field types, validation, interactive preview)
 - [x] **Phase 9:** Ticket categories and concurrency-safe capacity allocation
 - [x] **Phase 10:** Public event website (`/event/:slug`)
-- [ ] **Phase 11+:** Core modules (Participant Registration, Dashboard, Participants, Testing, Deployment)
+- [x] **Phase 11:** Participant registration (atomic allocation, duplicate prevention, confirmation email & page)
+- [ ] **Phase 12+:** Core modules (Dashboard, Participants, Testing, Deployment)
