@@ -1,0 +1,82 @@
+# Production Deployment Guide
+
+This platform is configured for:
+- **Frontend:** Vercel (`frontend/`)
+- **Backend:** AWS EC2 (PM2 + Nginx + HTTPS) or Render/Railway (`backend/`)
+- **Database:** MongoDB Atlas
+
+---
+
+## 1. MongoDB Atlas Setup (Database)
+
+1. Ensure your production cluster is active on MongoDB Atlas.
+2. Under **Network Access**, add your AWS EC2 **Elastic IP** (recommended) or Render/Railway outbound IPs.
+3. Verify your `MONGO_PRODUCTION_URL` includes a database user with `readWrite` access and keep `MONGO_DB_NAME=event_management_platform`.
+
+---
+
+## 2. Backend Deployment on AWS EC2
+
+### Required Environment Variables (`backend/.env` — never commit!)
+```env
+NODE_ENV=production
+PORT=5000
+MONGO_PRODUCTION_URL=<your-mongodb-atlas-uri>
+MONGO_DB_NAME=event_management_platform
+JWT_SECRET=<strong-random-64-char-secret>
+JWT_EXPIRES_IN=7d
+CLIENT_URL=https://your-frontend.vercel.app
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=<your-smtp-email>
+SMTP_PASSWORD=<your-app-password>
+```
+
+> **Note:** `CLIENT_URL` supports comma-separated origins (e.g., `https://your-app.vercel.app,https://customdomain.com`).
+> In `NODE_ENV=production`, `auth` cookies use `httpOnly: true, secure: true, sameSite: 'none'`. Because browsers require HTTPS for `SameSite=None; Secure` cookies, configure **HTTPS** on your backend domain (via Nginx + Certbot on EC2, or Render's managed HTTPS).
+
+### Build & Run with PM2 on EC2
+```bash
+cd event-management-platform/backend
+npm ci
+npm run build
+npx pm2 start ecosystem.config.cjs
+npx pm2 save
+```
+
+### Nginx Reverse Proxy (`/etc/nginx/sites-available/eventcraft-api`)
+```nginx
+server {
+    listen 80;
+    server_name api.yourdomain.com;
+
+    client_max_body_size 10M;
+
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+Enable HTTPS with Certbot:
+```bash
+sudo certbot --nginx -d api.yourdomain.com
+```
+
+---
+
+## 3. Frontend Deployment on Vercel
+
+1. Import the GitHub repository in **Vercel**.
+2. Set **Root Directory** to `frontend`.
+3. Add environment variable:
+   - `VITE_API_BASE_URL=https://api.yourdomain.com/api`
+4. `frontend/vercel.json` is already configured with SPA rewrites so direct links like `/event/techfest-2027` and `/dashboard` load properly on refresh.
+5. Deploy and verify:
+   - `GET https://api.yourdomain.com/api/health` returns `200 OK` (`database: "connected"`).
+   - Home page health widget shows **Connected (production)**.
+   - Organization registration/login sets `HttpOnly; Secure; SameSite=None` cookie cleanly.
