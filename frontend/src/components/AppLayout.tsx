@@ -1,15 +1,18 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Building2,
   CalendarDays,
+  ChevronRight,
   LayoutDashboard,
   LogOut,
   Menu,
   PlusCircle,
+  Sparkles,
   User,
   X,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/authContextValue';
 
 interface AppLayoutProps {
@@ -23,11 +26,12 @@ const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/events', label: 'Events', icon: CalendarDays },
   { to: '/events/new', label: 'Create Event', icon: PlusCircle },
-  { to: '/profile', label: 'Organization Profile', icon: User },
+  { to: '/profile', label: 'Organization', icon: User },
 ];
 
 export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { organization, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -36,121 +40,205 @@ export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps
     navigate('/login', { replace: true });
   };
 
+  const isNavItemActive = (to: string): boolean => {
+    if (to === '/events') {
+      return (
+        location.pathname === '/events' ||
+        (location.pathname.startsWith('/events/') && location.pathname !== '/events/new')
+      );
+    }
+    return location.pathname === to;
+  };
+
+  const orgInitials = (organization?.name ?? 'EC')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? '')
+    .join('');
+
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <CalendarDays className="h-5 w-5" />
-          </div>
-          <Link to="/dashboard" className="text-base font-semibold text-slate-900">
-            EventCraft
+      {/* Desktop Dark Sidebar */}
+      <aside className="hidden w-68 shrink-0 flex-col border-r border-slate-800 bg-slate-950 text-slate-100 lg:flex">
+        <div className="flex h-16 items-center justify-between border-b border-slate-800/80 px-5">
+          <Link to="/" className="group flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-500 text-white shadow-md shadow-indigo-500/25 transition group-hover:scale-105">
+              <Sparkles className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <span className="block text-sm font-bold tracking-tight text-white">EventCraft</span>
+              <span className="block text-[10px] font-medium tracking-wider text-slate-400 uppercase">
+                Org Studio
+              </span>
+            </div>
           </Link>
         </div>
 
-        <nav className="flex-1 space-y-1 p-4" aria-label="Organization navigation">
-          {navItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/events'}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`
-              }
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </NavLink>
-          ))}
+        <nav className="flex-1 space-y-1.5 px-3.5 py-5" aria-label="Organization navigation">
+          <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            Workspace
+          </p>
+          {navItems.map(({ to, label, icon: Icon }) => {
+            const active = isNavItemActive(to);
+            return (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/events'}
+                className={`relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                  active ? 'text-white' : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="sidebar-active-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-600/90 to-violet-600/80 shadow-sm shadow-indigo-600/30"
+                  />
+                )}
+                <Icon className="relative z-10 h-4 w-4 shrink-0" />
+                <span className="relative z-10">{label}</span>
+                {active && (
+                  <ChevronRight className="relative z-10 ml-auto h-3.5 w-3.5 opacity-80" />
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
-        <div className="border-t border-slate-200 p-4">
-          <div className="flex items-center gap-2.5 rounded-lg bg-slate-50 px-3 py-2">
-            <Building2 className="h-4 w-4 shrink-0 text-slate-500" />
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-800">{organization?.name}</p>
-              <p className="truncate text-xs text-slate-500">{organization?.email}</p>
+        <div className="border-t border-slate-800/80 p-4">
+          <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+            {organization?.logo ? (
+              <img
+                src={organization.logo}
+                alt={organization.name}
+                className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-slate-700"
+              />
+            ) : (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/30 to-sky-500/30 text-xs font-bold text-indigo-300 ring-1 ring-indigo-500/30">
+                {orgInitials || <Building2 className="h-4 w-4" />}
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-slate-100">{organization?.name}</p>
+              <p className="truncate text-[11px] text-slate-400">{organization?.email}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
           >
-            <LogOut className="h-4 w-4" />
-            Logout
+            <LogOut className="h-3.5 w-3.5" />
+            Sign Out
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile Header */}
-        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-2 text-base font-semibold text-slate-900"
-          >
-            <CalendarDays className="h-5 w-5 text-indigo-600" />
-            EventCraft
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </header>
+      <div className="flex min-w-0 flex-1 flex-col bg-slate-50/70">
+        {/* Top Sticky Header */}
+        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3 lg:hidden">
+              <Link to="/dashboard" className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <span className="text-sm font-bold text-slate-900">EventCraft</span>
+              </Link>
+            </div>
 
-        {mobileMenuOpen && (
-          <nav className="border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-            <div className="space-y-1">
-              {navItems.map(({ to, label, icon: Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={to === '/events'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium ${
-                      isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50'
-                    }`
-                  }
-                >
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </NavLink>
-              ))}
+            <div className="hidden items-center gap-2 text-xs text-slate-500 lg:flex">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Multi-Tenant Workspace
+              </span>
+              <span className="text-slate-300">/</span>
+              <span className="font-medium text-slate-700">{organization?.name}</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Link
+                to="/events/new"
+                className="hidden items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-600 sm:inline-flex"
+              >
+                <PlusCircle className="h-3.5 w-3.5" />
+                New Event
+              </Link>
               <button
                 type="button"
-                onClick={() => void handleLogout()}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label="Toggle navigation menu"
+                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
               >
-                <LogOut className="h-4 w-4" />
-                Logout
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
             </div>
-          </nav>
-        )}
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-              {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
-            </div>
-            {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
 
-          {children}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.nav
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden border-t border-slate-200 bg-white px-4 py-3 lg:hidden"
+              >
+                <div className="space-y-1">
+                  {navItems.map(({ to, label, icon: Icon }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      end={to === '/events'}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium ${
+                          isActive
+                            ? 'bg-indigo-50 text-indigo-700'
+                            : 'text-slate-600 hover:bg-slate-50'
+                        }`
+                      }
+                    >
+                      <Icon className="h-4 w-4" />
+                      {label}
+                    </NavLink>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => void handleLogout()}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 hover:bg-rose-50"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </button>
+                </div>
+              </motion.nav>
+            )}
+          </AnimatePresence>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 lg:px-8">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
+                {title}
+              </h1>
+              {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+            </div>
+            {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+          </div>
+
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
     </div>

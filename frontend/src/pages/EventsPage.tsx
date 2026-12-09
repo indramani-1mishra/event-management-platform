@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
 import {
   Calendar,
   ClipboardList,
@@ -172,9 +173,11 @@ export function EventsPage() {
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {events.map((event) => (
-            <article
+            <motion.article
               key={event.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+              whileHover={{ y: -3 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition hover:border-indigo-200 hover:shadow-md"
             >
               {event.banner && (
                 <img
@@ -328,7 +331,7 @@ export function EventsPage() {
                   </button>
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       )}

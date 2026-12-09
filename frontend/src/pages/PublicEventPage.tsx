@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DynamicRegistrationForm } from '../components/forms/DynamicRegistrationForm';
 import { LandingPageRenderer } from '../components/landing/LandingPageRenderer';
 import { CardGridSkeleton } from '../components/ui/Skeleton';
+import { FadeInSection } from '../components/ui/MotionPrimitives';
 import { getApiErrorMessage } from '../services/authApi';
 import { resolveMediaUrl } from '../services/eventApi';
 import { getPublicEventBySlug } from '../services/publicEventApi';
@@ -151,9 +152,9 @@ export function PublicEventPage() {
       {/* Ticket Categories & Dynamic Registration Form */}
       <section
         id="register-section"
-        className="border-t border-slate-200 bg-slate-50 px-4 py-14 sm:px-6"
+        className="border-t border-slate-200 bg-slate-50 px-4 py-16 sm:px-6"
       >
-        <div className="mx-auto max-w-3xl space-y-8">
+        <FadeInSection className="mx-auto max-w-3xl space-y-8">
           <div className="text-center">
             <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Event Registration</h2>
             <p className="mt-2 text-sm text-slate-600">
@@ -270,7 +271,7 @@ export function PublicEventPage() {
               />
             </div>
           )}
-        </div>
+        </FadeInSection>
       </section>
     </div>
   );
