@@ -11,7 +11,8 @@
     "lint": "eslint src tests",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "verify:db": "tsx src/scripts/verifyDb.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

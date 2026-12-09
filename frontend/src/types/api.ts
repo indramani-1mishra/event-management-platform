@@ -7,6 +7,7 @@ export interface ApiSuccessResponse<T> {
 export interface HealthStatusData {
   status: 'ok';
   environment: 'development' | 'test' | 'production';
+  database: 'disconnected' | 'connected' | 'connecting' | 'disconnecting';
   uptimeSeconds: number;
   timestamp: string;
 }

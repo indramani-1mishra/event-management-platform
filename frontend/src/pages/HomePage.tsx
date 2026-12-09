@@ -53,7 +53,7 @@ export function HomePage() {
 
           {data && (
             <p className="mt-2 text-xs text-slate-500">
-              Status: {data.status} • Uptime: {data.uptimeSeconds}s
+              Status: {data.status} • Database: {data.database} • Uptime: {data.uptimeSeconds}s
             </p>
           )}
         </div>
