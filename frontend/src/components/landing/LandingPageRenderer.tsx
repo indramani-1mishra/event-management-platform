@@ -73,10 +73,10 @@ export function LandingPageRenderer({
 
   const containerClass =
     template === 'classic'
-      ? 'divide-y divide-slate-200/70'
+      ? 'divide-y divide-slate-200/80'
       : template === 'minimal'
         ? 'divide-y divide-slate-100'
-        : '';
+        : 'divide-y divide-slate-200/50';
 
   return (
     <div
