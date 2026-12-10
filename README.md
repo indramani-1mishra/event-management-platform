@@ -250,14 +250,14 @@ No default credentials are hardcoded in the repository for security reasons. To 
 ### Completed
 - **All 9 Core Assignment Modules** (Organization Auth & Isolation, Organization Dashboard, Event Creation & Media Upload, Dynamic Landing Page Builder, Dynamic Registration Form Builder, Free Ticket Categories & Atomic Capacity, Publishing & Public URLs, Participant Registration & Email Confirmation, Participant Management & CSV Export)
 - **Bonus Features Completed:**
-  - **3 Landing Page Templates** (`modern`, `classic`, `minimal`) + full theme color & font customization
+  - **3 Landing Page Templates** (`modern`, `classic`, `minimal`) + full theme color & font customization + S3 uploads across Hero, About, Speakers, and Sponsors
+  - **Downloadable QR Code Entry Pass** (PNG download + printable pass on registration confirmation page)
   - **Extended Dynamic Field Rules** (min/max string length & min/max numeric range)
-  - **Comprehensive Jest + Supertest Suite** (14 suites, 56 automated tests including concurrency & security hardening)
+  - **Comprehensive Jest + Supertest Suite** (15 suites covering auth, multi-tenancy, events, builders, concurrency capacity, S3/local uploads, and security controls)
   - **Rate Limiting & Prototype-Pollution Guard** on public registration & auth endpoints
 
 ### Deferred / Skipped Features
 - **Module 10 (Platform Admin Panel):** Intentionally deferred to keep Core Modules 1–9 production-grade within the assignment timeline.
-- **Downloadable QR Code / PDF Tickets:** Confirmation page supports clean printing (`window.print()`); QR ticket generation is planned next.
 - **Drag-and-Drop Section Ordering:** Implemented accessible Up/Down section & field reordering controls instead.
 - **Registrations-Over-Time Analytics Chart:** Replaced by real-time stat cards, capacity gauges, and per-tier summary cards.
 

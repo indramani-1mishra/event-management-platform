@@ -1,5 +1,6 @@
 import { Plus, Trash2, Upload } from 'lucide-react';
 import { useState, type ChangeEvent } from 'react';
+import { getApiErrorMessage } from '../../services/authApi';
 import { uploadImageFile } from '../../services/eventApi';
 import { SECTION_TYPE_LABELS, type LandingPageSection } from '../../types/landingPage';
 
@@ -10,6 +11,7 @@ interface SectionEditorProps {
 
 export function SectionEditor({ section, onChange }: SectionEditorProps) {
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const uploadAndApply = async (
     event: ChangeEvent<HTMLInputElement>,
@@ -20,10 +22,13 @@ export function SectionEditor({ section, onChange }: SectionEditorProps) {
       return;
     }
 
+    setUploadError(null);
     setUploading(true);
     try {
       const url = await uploadImageFile(file);
       applyUrl(url);
+    } catch (err: unknown) {
+      setUploadError(getApiErrorMessage(err, 'Failed to upload image'));
     } finally {
       setUploading(false);
     }
@@ -45,6 +50,15 @@ export function SectionEditor({ section, onChange }: SectionEditorProps) {
           Visible on page
         </label>
       </div>
+
+      {uploadError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+        >
+          {uploadError}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
@@ -415,6 +429,35 @@ export function SectionEditor({ section, onChange }: SectionEditorProps) {
                 }}
                 className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
               />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={speaker.avatarUrl ?? ''}
+                  placeholder="Avatar URL (https://... or upload)"
+                  onChange={(e) => {
+                    const next = [...section.content.items];
+                    next[idx] = { ...speaker, avatarUrl: e.target.value };
+                    onChange({ ...section, content: { items: next } });
+                  }}
+                  className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
+                />
+                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploading ? '...' : 'Upload'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) =>
+                      void uploadAndApply(e, (url) => {
+                        const next = [...section.content.items];
+                        next[idx] = { ...speaker, avatarUrl: url };
+                        onChange({ ...section, content: { items: next } });
+                      })
+                    }
+                  />
+                </label>
+              </div>
             </div>
           ))}
           <button
@@ -488,6 +531,35 @@ export function SectionEditor({ section, onChange }: SectionEditorProps) {
                 }}
                 className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
               />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={sponsor.logoUrl ?? ''}
+                  placeholder="Logo URL (https://... or upload)"
+                  onChange={(e) => {
+                    const next = [...section.content.items];
+                    next[idx] = { ...sponsor, logoUrl: e.target.value };
+                    onChange({ ...section, content: { items: next } });
+                  }}
+                  className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
+                />
+                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploading ? '...' : 'Upload'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) =>
+                      void uploadAndApply(e, (url) => {
+                        const next = [...section.content.items];
+                        next[idx] = { ...sponsor, logoUrl: url };
+                        onChange({ ...section, content: { items: next } });
+                      })
+                    }
+                  />
+                </label>
+              </div>
             </div>
           ))}
           <button
