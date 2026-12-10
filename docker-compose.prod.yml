@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${DOCKERHUB_USERNAME}/eventcraft-backend:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USERNAME:-indrama}/event-management-platform-backend:${IMAGE_TAG:-latest}
     container_name: eventcraft-backend
     restart: unless-stopped
     env_file:
@@ -18,7 +18,7 @@ services:
       - eventcraft_net
 
   frontend:
-    image: ${DOCKERHUB_USERNAME}/eventcraft-frontend:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USERNAME:-indrama}/event-management-platform-frontend:${IMAGE_TAG:-latest}
     container_name: eventcraft-frontend
     restart: unless-stopped
     expose:

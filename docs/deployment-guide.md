@@ -110,20 +110,19 @@ Run Frontend + Backend + Root Nginx together on a dedicated `eventcraft_net` bri
 Building locally and pushing prebuilt images to Docker Hub avoids running Vite/TypeScript builds on small EC2 instances (e.g., `t2.micro` / `t3.micro`).
 
 ### Step 1: Tag & Push Built Images from Your Local Machine
-Replace `<your-dockerhub-username>` with your Docker Hub username:
+Replace `<your-dockerhub-username>` (defaults to `indrama` in `docker-compose.prod.yml`) with your Docker Hub username:
 ```powershell
 docker login
-docker tag event-management-platform-backend:latest <your-dockerhub-username>/eventcraft-backend:latest
-docker tag event-management-platform-frontend:latest <your-dockerhub-username>/eventcraft-frontend:latest
-docker push <your-dockerhub-username>/eventcraft-backend:latest
-docker push <your-dockerhub-username>/eventcraft-frontend:latest
+docker tag event-management-platform-backend:latest <your-dockerhub-username>/event-management-platform-backend:latest
+docker tag event-management-platform-frontend:latest <your-dockerhub-username>/event-management-platform-frontend:latest
+docker push <your-dockerhub-username>/event-management-platform-backend:latest
+docker push <your-dockerhub-username>/event-management-platform-frontend:latest
 ```
-*(Note: If your EC2 instance is AWS Graviton `arm64` such as `t4g.micro`, build multi-arch images instead using `docker buildx build --platform linux/amd64,linux/arm64`.)*
+*(Note: If your EC2 instance is AWS Graviton `arm64` such as `t4g.micro`, build multi-arch images instead using `docker buildx build --platform linux/amd64,linux/arm64 --push`.)*
 
 ### Step 2: Pull & Run on EC2 Using `docker-compose.prod.yml`
 On EC2, copy only `docker-compose.prod.yml`, `nginx.conf`, and your configured `backend/.env` (or pull the repo without building):
 ```bash
-export DOCKERHUB_USERNAME=<your-dockerhub-username>
 export CLIENT_URL=http://<EC2_PUBLIC_IP>   # Or https://yourdomain.com
 export COOKIE_SECURE=false                # Set true once HTTPS is enabled
 
