@@ -121,11 +121,8 @@ docker push <your-dockerhub-username>/event-management-platform-frontend:latest
 *(Note: If your EC2 instance is AWS Graviton `arm64` such as `t4g.micro`, build multi-arch images instead using `docker buildx build --platform linux/amd64,linux/arm64 --push`.)*
 
 ### Step 2: Pull & Run on EC2 Using `docker-compose.prod.yml`
-On EC2, copy only `docker-compose.prod.yml`, `nginx.conf`, and your configured `backend/.env` (or pull the repo without building):
+On EC2, create `event-management-platform/` containing `docker-compose.prod.yml`, `nginx.conf`, and `backend/.env` (with `CLIENT_URL=http://<EC2_PUBLIC_IP>` and `COOKIE_SECURE=false` until HTTPS is enabled):
 ```bash
-export CLIENT_URL=http://<EC2_PUBLIC_IP>   # Or https://yourdomain.com
-export COOKIE_SECURE=false                # Set true once HTTPS is enabled
-
 docker compose -f docker-compose.prod.yml pull
 docker compose -f docker-compose.prod.yml up -d
 ```
