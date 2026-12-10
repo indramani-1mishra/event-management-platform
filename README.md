@@ -1,8 +1,10 @@
 # EventCraft — Event Management & Registration Platform
 
+> **Live Production App:** [http://13.233.136.61/](http://13.233.136.61/) *(Deployed on AWS EC2 with Docker Compose, Nginx Reverse Proxy, MongoDB Atlas, and AWS S3)*
+
 A multi-tenant, full-stack **Event Management & Registration Platform** built with the **MERN stack and TypeScript** for the Addon Shareware Private Limited hiring assignment.
 
-Organizations can sign up, create and publish events, design custom no-code event landing pages, configure dynamic registration forms, manage free ticket categories with concurrency-safe capacity limits, share readable public event URLs (`/event/:slug`), collect participant registrations with automated confirmation emails, and search, filter, and export attendee data to CSV.
+Organizations can sign up, create and publish events, design custom no-code event landing pages, configure dynamic registration forms, manage free ticket categories with concurrency-safe capacity limits, share readable public event URLs (`/event/:slug`), collect participant registrations with automated confirmation emails & QR passes, and search, filter, and export attendee data to CSV.
 
 ---
 
@@ -10,17 +12,18 @@ Organizations can sign up, create and publish events, design custom no-code even
 
 1. [Main Features](#main-features)
 2. [Tech Stack & Design Rationale](#tech-stack--design-rationale)
-3. [Architecture Overview](#architecture-overview)
-4. [Folder Structure](#folder-structure)
-5. [Database Design & Relationships](#database-design--relationships)
-6. [Local Setup Instructions](#local-setup-instructions)
-7. [Environment Variables](#environment-variables)
-8. [API Documentation](#api-documentation)
-9. [Running Tests & Quality Checks](#running-tests--quality-checks)
-10. [Demo Organization Workflow & Test Account](#demo-organization-workflow--test-account)
-11. [Completed, Bonus & Deferred Features](#completed-bonus--deferred-features)
-12. [Assumptions & Known Limitations](#assumptions--known-limitations)
-13. [Deployment & Demo Walkthrough Checklist](#deployment--demo-walkthrough-checklist)
+3. [Step-by-Step Application & Production Flow](#step-by-step-application--production-flow)
+4. [Architecture Overview](#architecture-overview)
+5. [Folder Structure](#folder-structure)
+6. [Database Design & Relationships](#database-design--relationships)
+7. [Local Setup Instructions](#local-setup-instructions)
+8. [Environment Variables](#environment-variables)
+9. [API Documentation](#api-documentation)
+10. [Running Tests & Quality Checks](#running-tests--quality-checks)
+11. [Demo Organization Workflow & Test Account](#demo-organization-workflow--test-account)
+12. [Completed, Bonus & Deferred Features](#completed-bonus--deferred-features)
+13. [Assumptions & Known Limitations](#assumptions--known-limitations)
+14. [Deployment & Demo Walkthrough Checklist](#deployment--demo-walkthrough-checklist)
 
 ---
 
@@ -43,12 +46,53 @@ Organizations can sign up, create and publish events, design custom no-code even
 
 | Layer | Technology | Why It Was Chosen |
 | --- | --- | --- |
-| **Frontend** | React 19, Vite, TypeScript, Tailwind CSS v4, Framer Motion | Strict type safety, fast HMR/builds, utility-first responsive design, and smooth motion transitions. |
+| **Frontend** | React 19, Vite, TypeScript, Tailwind CSS v4, Framer Motion, `qrcode.react` | Strict type safety, fast Vite bundling, responsive utility CSS, smooth UI transitions, and client-side downloadable QR ticket passes. |
 | **Client State & Forms** | TanStack Query, React Router v7, React Hook Form, Zod, Axios, Lucide React | Declarative API caching/invalidation, type-safe schema validation shared with backend conventions, and accessible icons. |
 | **Backend** | Node.js, Express, TypeScript | Clean REST API composition, strong typing (`no-explicit-any`), and streamlined middleware pipelines. |
 | **Database** | MongoDB Atlas + Mongoose | Ideal for hybrid workloads: relational `ObjectId` references for tenants/events/tickets combined with flexible embedded documents for variable landing page sections, dynamic form schemas, and custom participant answers. |
-| **Security & Email** | bcrypt, jsonwebtoken, Helmet, CORS, Zod, custom Rate Limiter, Multer, Nodemailer | Defense-in-depth validation, HTTP-only auth cookies, brute-force protection, and transactional confirmation emails. |
-| **Testing** | Jest + Supertest (`ts-jest`) | Real end-to-end HTTP integration tests against MongoDB covering concurrency, isolation, CSV export, and security controls. |
+| **Media Storage** | AWS S3 (`@aws-sdk/client-s3`) + Multer (`memoryStorage`) + Local Fallback | Streams uploaded banners, logos, speaker avatars, and sponsor logos directly to AWS S3 (`PutObjectCommand`) with EC2 IAM Role support, or falls back to local disk in dev. |
+| **Security & Email** | bcrypt, jsonwebtoken, Helmet, CORS, Zod, custom Rate Limiter, Nodemailer | Defense-in-depth validation, HTTP-only auth cookies, brute-force protection, and transactional confirmation emails. |
+| **Testing** | Jest + Supertest (`ts-jest`) | Real end-to-end HTTP integration tests against MongoDB covering concurrency, isolation, S3 upload, CSV export, and security controls. |
+| **Containerization & Hosting** | Docker, Docker Compose, Docker Hub (`indrama`), Nginx Reverse Proxy, AWS EC2 | Multi-stage Alpine builds, reverse proxy unifying frontend (`/`) and API (`/api/`) on port `80` for zero-CORS same-origin cookies, and pull-only EC2 production orchestration (`docker-compose.prod.yml`). |
+
+---
+
+## Step-by-Step Application & Production Flow
+
+### A. End-to-End Application Workflow
+1. **Organization Sign-Up & Auth (`/register`, `/login`):** Organizations register or sign in; passwords are hashed with `bcrypt` and a signed JWT is stored in an `HttpOnly` cookie (`emp_auth_token`).
+2. **Organization Dashboard (`/dashboard`):** Displays organization KPIs (total events, active events, total registrations, upcoming count), upcoming/past event cards, recent registrations, and the quick-jump **Organization Studio Modules** switcher.
+3. **Create Event & Upload Branding (`/events/new`):** Organizers configure event title, unique readable slug, schedule, online/offline venue, contact info, max seat limit, and upload event banners/logos to **AWS S3** (`POST /api/uploads/image`).
+4. **No-Code Landing Page Builder (`/events/:id/landing-page`):** Assemble up to **9 modular sections** (`Hero`, `About`, `Highlights`, `Schedule`, `Speakers`, `Sponsors`, `Venue`, `FAQs`, `Contact`), upload section/speaker/sponsor images to S3, reorder sections (up/down), customize template (`modern`, `classic`, `minimal`), palette & font, and inspect live split/full preview.
+5. **Dynamic Registration Form Builder (`/events/:id/form`):** Add/edit/reorder fields across **9 field types** with required toggles, custom choices, and min/max validation rules validated identically on client and server.
+6. **Ticket Categories & Atomic Capacity (`/events/:id/tickets`):** Create multiple free pass tiers with seat quantities and registration open/close windows; capacity is decremented atomically in MongoDB (`$inc` + `$expr`) to prevent overselling.
+7. **Publish & Public Microsite (`/event/:slug`):** Publishing unlocks a shareable public URL requiring no login, displaying the dynamic landing page, real-time seat remaining counters, and registration form.
+8. **Visitor Registration, Email & QR Pass (`/event/:slug/confirmation`):** Submitting validates form rules, allocates a seat atomically, prevents duplicate email registrations, generates a unique `REG-YYYY-XXXXXX` ID, emails confirmation via Nodemailer, and renders a printable confirmation + **Download QR Ticket (PNG)**.
+9. **Participant Management & CSV Export (`/events/:id/participants`):** Organizers search by name/email/phone/reg ID, filter by ticket tier or registration date, inspect full answers, toggle registrations open/closed, and export filtered CSV reports.
+
+### B. Production Infrastructure Flow (Docker Hub + Nginx + AWS EC2)
+```text
+Browser (http://13.233.136.61/)
+        │
+        ▼  Port 80
+┌───────────────────────────────────────────┐
+│  Root Nginx Container (nginx.conf)        │
+│   ├─ /api/*     ──► backend:5000          │
+│   ├─ /uploads/* ──► backend:5000          │
+│   └─ /*         ──► frontend:80 (React)   │
+└─────────┬─────────────────────────────────┘
+          │ Docker Bridge Network (eventcraft_net)
+          ▼
+┌─────────────────────┐
+│  backend (Node 22)  │
+│   ├─► MongoDB Atlas (Database)
+│   ├─► AWS S3        (Event Images via EC2 IAM Role)
+│   └─► Gmail SMTP    (Nodemailer Confirmation Emails)
+└─────────────────────┘
+```
+1. Multi-stage Docker images (`frontend/Dockerfile`, `backend/Dockerfile`) are built cleanly and pushed to Docker Hub (`indrama/event-management-platform-frontend`, `indrama/event-management-platform-backend`).
+2. On AWS EC2, `docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d` pulls the prebuilt images without compiling on the server.
+3. Root `nginx.conf` serves the React SPA and proxies `/api/*` to Express over `eventcraft_net` so frontend & API share one origin.
 
 ---
 
@@ -78,27 +122,33 @@ event-management-platform/
 │   │   ├── models/          # 6 Mongoose schemas & indexes
 │   │   ├── repositories/    # Scoped MongoDB data access layer
 │   │   ├── routes/          # Modular REST API routers
-│   │   ├── services/        # Business logic & Nodemailer integration
+│   │   ├── services/        # Business logic, S3 StorageService & Nodemailer integration
 │   │   ├── utils/           # JWT, HttpOnly cookies, CSV export, slugify, dynamic validator
 │   │   ├── validators/      # Zod request schemas
 │   │   ├── app.ts           # Express app setup (CORS, Helmet, routes)
 │   │   └── server.ts        # DB-first server bootstrap
-│   ├── tests/               # 14 Jest + Supertest integration & security suites
-│   ├── ecosystem.config.cjs # PM2 configuration for EC2
+│   ├── tests/               # 15 Jest + Supertest integration & security suites
+│   ├── Dockerfile           # Multi-stage Node 22 Alpine build
+│   ├── ecosystem.config.cjs # PM2 configuration for non-Docker EC2 runs
 │   └── .env.example
 ├── frontend/
 │   ├── src/
 │   │   ├── components/      # AppLayout, Dashboard cards, 9 Landing renderers, UI primitives
 │   │   ├── context/         # AuthContext & ToastContext
 │   │   ├── lib/             # Configured Axios client (withCredentials)
-│   │   ├── pages/           # Public, Auth, Dashboard, Builders, and Participant pages
+│   │   ├── pages/           # Public, Auth, Dashboard, Builders, Confirmation QR, Participants
 │   │   ├── services/        # Typed API client modules
 │   │   └── types/           # TypeScript interfaces
+│   ├── Dockerfile           # Multi-stage Vite + Nginx build
+│   ├── nginx.conf           # SPA fallback & static asset caching
 │   ├── vercel.json          # SPA fallback rewrite rules for Vercel
 │   └── .env.example
 ├── docs/
 │   ├── database-diagram.md  # Mermaid ER diagram & schema rationale
-│   └── deployment-guide.md  # AWS EC2 (PM2 + Nginx) & Vercel production guide
+│   └── deployment-guide.md  # AWS EC2, Docker Hub, Nginx & Vercel production guide
+├── docker-compose.yml       # Local full-stack Docker build & run
+├── docker-compose.prod.yml  # EC2 pull-only Compose using Docker Hub (indrama)
+├── nginx.conf               # Root Nginx reverse proxy (/ -> frontend, /api -> backend)
 └── README.md
 ```
 
@@ -162,7 +212,8 @@ npm run dev         # Starts Vite dev server on http://localhost:5173
 | `MONGO_DB_NAME` | Target MongoDB database name | `event_management_platform` |
 | `JWT_SECRET` | Strong secret for signing JWT auth tokens | `<random-secret>` |
 | `JWT_EXPIRES_IN` | Token expiration window | `7d` |
-| `CLIENT_URL` | Comma-separated allowed CORS origin(s) | `http://localhost:5173` |
+| `CLIENT_URL` | Comma-separated allowed CORS origin(s) | `http://13.233.136.61` |
+| `COOKIE_SECURE` | Optional cookie `Secure` override (`false` for HTTP IP, `true` for HTTPS) | `false` |
 | `SMTP_HOST` | Optional Nodemailer SMTP host | `smtp.gmail.com` |
 | `SMTP_PORT` | SMTP port (`587` / `465`) | `587` |
 | `SMTP_USER` | SMTP username / sender address | `noreply@example.com` |
@@ -239,7 +290,7 @@ npm run build        # Production Vite bundle
 
 No default credentials are hardcoded in the repository for security reasons. To evaluate locally or in a demo:
 
-1. Open `http://localhost:5173/register` and create a test organization (e.g., email `demo@eventcraft.local`, password `DemoPassword123`).
+1. Open [http://13.233.136.61/register](http://13.233.136.61/register) (or `http://localhost:5173/register` locally) and create a test organization (e.g., email `demo@eventcraft.local`, password `DemoPassword123`).
 2. Or create a local test account via `POST /api/auth/register`.
 3. Follow the built-in studio workflow directly from the Dashboard.
 
@@ -273,10 +324,11 @@ No default credentials are hardcoded in the repository for security reasons. To 
 
 ## Deployment & Demo Walkthrough Checklist
 
-- **Deployment Guide:** See [docs/deployment-guide.md](docs/deployment-guide.md) for Vercel (`frontend/vercel.json`) and AWS EC2 (`backend/ecosystem.config.cjs` + Nginx + HTTPS) instructions.
+- **Deployment Guide:** See [docs/deployment-guide.md](docs/deployment-guide.md) for Docker Compose (`docker-compose.prod.yml` + root `nginx.conf` + Docker Hub), EC2 PM2, and Vercel setup instructions.
 - **Live Deployment Links:**
-  - Frontend: _Configure on Vercel (`VITE_API_BASE_URL` pointing to backend URL)_
-  - Backend: _Configure on AWS EC2 / Render (`CLIENT_URL` pointing to Vercel URL)_
+  - **Production App (AWS EC2 + Docker + Nginx Reverse Proxy):** [http://13.233.136.61/](http://13.233.136.61/)
+  - **API Health Endpoint:** [http://13.233.136.61/api/health](http://13.233.136.61/api/health)
+  - **Docker Hub Images:** `indrama/event-management-platform-frontend:latest` &amp; `indrama/event-management-platform-backend:latest`
 
 ### 3–5 Minute Demo Video Checklist
 1. Register/log in as an organization on `/register` or `/login`
@@ -285,5 +337,5 @@ No default credentials are hardcoded in the repository for security reasons. To 
 4. Customize template/colors/sections (Hero, Speakers, Schedule, FAQs) and preview
 5. Configure dynamic form fields + add free ticket tiers with capacity & dates
 6. Publish the event and open `/event/:slug` in an incognito window (no login)
-7. Complete visitor registration → view confirmation ID page
+7. Complete visitor registration → view confirmation ID page &amp; download QR ticket pass (PNG)
 8. Return to organizer dashboard → search/filter attendees and export CSV
