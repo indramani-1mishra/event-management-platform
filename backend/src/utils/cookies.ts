@@ -7,11 +7,12 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function getAuthCookieOptions(): CookieOptions {
   const isProduction = env.NODE_ENV === 'production';
+  const cookieSecure = env.COOKIE_SECURE ?? isProduction;
 
   return {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    secure: cookieSecure,
+    sameSite: cookieSecure ? 'none' : 'lax',
     maxAge: SEVEN_DAYS_MS,
     path: '/',
   };

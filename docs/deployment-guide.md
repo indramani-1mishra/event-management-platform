@@ -86,3 +86,19 @@ sudo certbot --nginx -d api.yourdomain.com
    - `GET https://api.yourdomain.com/api/health` returns `200 OK` (`database: "connected"`).
    - Home page health widget shows **Connected (production)**.
    - Organization registration/login sets `HttpOnly; Secure; SameSite=None` cookie cleanly.
+
+---
+
+## 4. Docker Compose Deployment (Root Nginx Reverse Proxy + MongoDB Atlas)
+
+Run Frontend + Backend + Root Nginx together on a dedicated `eventcraft_net` bridge network while connecting to MongoDB Atlas (via `backend/.env`):
+
+1. Ensure `backend/.env` has `MONGO_PRODUCTION_URL`, `JWT_SECRET`, SMTP, and AWS S3 variables.
+2. Build and start locally (HTTP on port `80`):
+   ```bash
+   docker compose up -d --build
+   ```
+3. On EC2 with HTTPS (behind TLS/Cloudflare/ALB), pass your production origin and enable `Secure` cookies:
+   ```bash
+   CLIENT_URL=https://yourdomain.com COOKIE_SECURE=true docker compose up -d --build
+   ```

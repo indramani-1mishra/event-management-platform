@@ -32,6 +32,16 @@ const clientUrlSchema = z
     { message: 'CLIENT_URL must contain one or more valid http(s) URLs' }
   );
 
+const optionalBoolean = z.preprocess((value) => {
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === 'true') return true;
+    if (normalized === 'false') return false;
+    if (normalized === '') return undefined;
+  }
+  return value;
+}, z.boolean().optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -41,6 +51,7 @@ const envSchema = z.object({
   JWT_SECRET: optionalNonEmptyString,
   JWT_EXPIRES_IN: z.string().min(1).default('7d'),
   CLIENT_URL: clientUrlSchema,
+  COOKIE_SECURE: optionalBoolean,
   SMTP_HOST: optionalNonEmptyString,
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: optionalNonEmptyString,
