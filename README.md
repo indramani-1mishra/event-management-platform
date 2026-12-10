@@ -325,6 +325,7 @@ No default credentials are hardcoded in the repository for security reasons. To 
 ## Deployment & Demo Walkthrough Checklist
 
 - **Deployment Guide:** See [docs/deployment-guide.md](docs/deployment-guide.md) for Docker Compose (`docker-compose.prod.yml` + root `nginx.conf` + Docker Hub), EC2 PM2, and Vercel setup instructions.
+- **CI/CD Automation:** [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) runs TypeScript/ESLint/Prettier/build checks on every push & PR, conditionally rebuilds and pushes changed backend/frontend Docker images to Docker Hub via Buildx, and deploys updates to EC2 over SSH (`docker compose -f docker-compose.prod.yml pull && up -d`).
 - **Live Deployment Links:**
   - **Production App (AWS EC2 + Docker + Nginx Reverse Proxy):** [http://13.233.136.61/](http://13.233.136.61/)
   - **API Health Endpoint:** [http://13.233.136.61/api/health](http://13.233.136.61/api/health)
