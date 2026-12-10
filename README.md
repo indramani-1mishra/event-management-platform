@@ -167,6 +167,11 @@ npm run dev         # Starts Vite dev server on http://localhost:5173
 | `SMTP_PORT` | SMTP port (`587` / `465`) | `587` |
 | `SMTP_USER` | SMTP username / sender address | `noreply@example.com` |
 | `SMTP_PASSWORD` | SMTP password / app password | `<smtp-app-password>` |
+| `AWS_REGION` | Optional AWS region for S3 image uploads | `ap-south-1` |
+| `AWS_S3_BUCKET` | Optional S3 bucket name (`AWS_BUCKET_NAME` alias supported) | `eventcraft-media` |
+| `AWS_ACCESS_KEY_ID` | Optional IAM access key ID (omit on EC2 with IAM Role) | `<aws-access-key>` |
+| `AWS_SECRET_ACCESS_KEY` | Optional IAM secret key | `<aws-secret-key>` |
+| `AWS_S3_PUBLIC_URL` | Optional CloudFront/custom S3 base URL override | `https://cdn.example.com` |
 
 ### Frontend ([frontend/.env.example](frontend/.env.example))
 | Variable | Description | Example |
@@ -199,7 +204,7 @@ npm run dev         # Starts Vite dev server on http://localhost:5173
 | --- | --- | --- |
 | `GET` / `POST` | `/api/events` | List organization events (with filters) or create a new event |
 | `GET` / `PATCH` / `DELETE` | `/api/events/:id` | Get, update (status/details/close reg), or delete an event |
-| `POST` | `/api/uploads/image` | Upload custom banner/logo/section image (`Multer`) |
+| `POST` | `/api/uploads/image` | Upload custom banner/logo/section image (`Multer` + AWS S3 or local fallback) |
 | `GET` / `PUT` | `/api/events/:eventId/landing-page` | Fetch or save 9 landing page sections, template, colors & font |
 | `GET` / `PUT` | `/api/events/:eventId/form` | Fetch or save dynamic registration form fields & validation rules |
 | `GET` / `POST` | `/api/events/:eventId/tickets` | List or create free ticket categories & date windows |
@@ -261,7 +266,7 @@ No default credentials are hardcoded in the repository for security reasons. To 
 ## Assumptions & Known Limitations
 
 - **Free Registrations Only:** Ticket categories omit pricing/payment fields as required; `Event.maxRegistrations` caps combined registrations across all ticket tiers.
-- **Local File Storage:** Uploaded images via Multer are stored in `backend/uploads/` and served at `/uploads`; on ephemeral cloud hosts (like Render free tier), external image URLs or S3/Cloudinary storage are recommended for persistence across redeploys.
+- **Image Storage (AWS S3 + Local Fallback):** When `AWS_REGION` and `AWS_S3_BUCKET` are set in `backend/.env`, `POST /api/uploads/image` streams images to AWS S3 (`@aws-sdk/client-s3`) and stores the full S3 URL. When omitted locally, uploads fall back seamlessly to `backend/uploads/` served at `/uploads`.
 - **SMTP Optional Fallback:** When SMTP credentials are omitted locally, Nodemailer uses a safe JSON transport stub so registration flows never fail during local testing.
 
 ---

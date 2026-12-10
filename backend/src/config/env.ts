@@ -45,6 +45,12 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: optionalNonEmptyString,
   SMTP_PASSWORD: optionalNonEmptyString,
+  AWS_REGION: optionalNonEmptyString,
+  AWS_S3_BUCKET: optionalNonEmptyString,
+  AWS_BUCKET_NAME: optionalNonEmptyString,
+  AWS_ACCESS_KEY_ID: optionalNonEmptyString,
+  AWS_SECRET_ACCESS_KEY: optionalNonEmptyString,
+  AWS_S3_PUBLIC_URL: optionalNonEmptyString,
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -65,9 +71,12 @@ const clientOrigins = rawEnv.CLIENT_URL.split(',')
   .map((item) => item.trim())
   .filter(Boolean);
 
+const awsS3Bucket = rawEnv.AWS_S3_BUCKET ?? rawEnv.AWS_BUCKET_NAME;
+
 export const env = {
   ...rawEnv,
   clientOrigins,
+  awsS3Bucket,
   mongoUri: rawEnv.MONGO_PRODUCTION_URL ?? rawEnv.MONGODB_URI,
   jwtSecret: rawEnv.JWT_SECRET ?? 'dev-only-jwt-secret-change-in-production',
 } as const;

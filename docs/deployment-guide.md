@@ -30,7 +30,13 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=<your-smtp-email>
 SMTP_PASSWORD=<your-app-password>
+AWS_REGION=ap-south-1
+AWS_S3_BUCKET=<your-s3-bucket-name>
+AWS_ACCESS_KEY_ID=<optional-if-using-ec2-iam-role>
+AWS_SECRET_ACCESS_KEY=<optional-if-using-ec2-iam-role>
 ```
+
+> **S3 Bucket Note:** `StorageService` uploads objects under `events/<timestamp>-<random>.<ext>` using `@aws-sdk/client-s3` without legacy object ACLs (compatible with S3 "Bucket owner enforced"). Add a bucket policy allowing `s3:GetObject` on `arn:aws:s3:::<your-s3-bucket-name>/events/*` (or serve via CloudFront + `AWS_S3_PUBLIC_URL`).
 
 > **Note:** `CLIENT_URL` supports comma-separated origins (e.g., `https://your-app.vercel.app,https://customdomain.com`).
 > In `NODE_ENV=production`, `auth` cookies use `httpOnly: true, secure: true, sameSite: 'none'`. Because browsers require HTTPS for `SameSite=None; Secure` cookies, configure **HTTPS** on your backend domain (via Nginx + Certbot on EC2, or Render's managed HTTPS).
